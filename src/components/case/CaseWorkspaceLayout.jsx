@@ -11,6 +11,9 @@ import {
   Calculator,
   FileEdit,
   CheckSquare,
+  FlaskConical,
+  FileCheck2,
+  ListChecks,
 } from 'lucide-react';
 import { AppLayout } from '../layout/AppLayout';
 import { Badge } from '../common';
@@ -31,7 +34,10 @@ export function CaseWorkspaceLayout({
     { to: `/case/${id}/analysis`, label: 'AI Analysis', icon: BrainCircuit },
     { to: `/assistant?caseId=${id}`, label: 'Consumer Rights', icon: Scale },
     { to: `/case/${id}/route`, label: 'Grievance Route', icon: RouteIcon },
+    { to: `/case/${id}/action-plan`, label: 'Action Plan', icon: ListChecks },
     { to: `/case/${id}/loss`, label: 'Financial Impact', icon: Calculator },
+    { to: `/case/${id}/simulator`, label: 'What-if Simulator', icon: FlaskConical },
+    { to: `/case/${id}/preparation`, label: 'Commission Prep', icon: FileCheck2 },
     { to: `/case/${id}/draft`, label: 'Complaint Draft', icon: FileEdit },
     { to: `/case/${id}/track`, label: 'Tracking', icon: CheckSquare },
   ];

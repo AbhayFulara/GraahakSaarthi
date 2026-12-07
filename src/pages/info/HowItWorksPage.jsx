@@ -96,7 +96,7 @@ export function HowItWorksPage() {
             <div>
               <h2 className="gs-section-title">Ready to organize your complaint?</h2>
               <p className="gs-text-sm gs-muted" style={{ marginTop: 4 }}>
-                Open your local consumer workspace or start a new complaint right away.
+                Open your authenticated consumer workspace or explore official NCH &amp; e-Jagriti platforms.
               </p>
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>

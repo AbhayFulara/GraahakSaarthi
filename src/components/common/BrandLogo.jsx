@@ -9,25 +9,22 @@ import { BRAND } from '../../utils/constants';
 export function BrandLogo({
   to = '/',
   size = 44,
-  showIcon = true,
   showText = true,
   showTagline = false,
   darkSurface = false,
 }) {
   const content = (
     <>
-      {showIcon && (
-        <span
-          className="gs-brand-logo-wrap"
-          style={{ width: size, height: size }}
-        >
-          <img
-            src={logoImg}
-            alt="GraahakSaarthi Official Logo"
-            className="gs-brand-logo-img"
-          />
-        </span>
-      )}
+      <span
+        className="gs-brand-logo-wrap"
+        style={{ width: size, height: size }}
+      >
+        <img
+          src={logoImg}
+          alt="GraahakSaarthi Official Logo"
+          className="gs-brand-logo-img"
+        />
+      </span>
       {showText && (
         <span className="gs-brand-text">
           <span className="gs-brand-name-row">

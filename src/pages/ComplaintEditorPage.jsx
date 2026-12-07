@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Copy, Eye, FileEdit, Info, Printer, RefreshCw, Save } from 'lucide-react';
+import { Copy, Download, Eye, FileEdit, Info, Printer, RefreshCw, Save, Sparkles } from 'lucide-react';
 import { CaseWorkspaceLayout } from '../components/case/CaseWorkspaceLayout';
 import {
   Badge,
@@ -10,11 +10,13 @@ import {
   ErrorState,
   Input,
   Modal,
+  Select,
   Spinner,
   Textarea,
 } from '../components/common';
 import { useCaseDetails } from '../hooks/useCaseDetails';
 import { useDocuments } from '../hooks/useDocuments';
+import { intelligenceService } from '../services/intelligenceService';
 import { REQUESTED_REMEDIES } from '../utils/constants';
 import { formatCurrencyINR, formatDate, formatDateTime } from '../utils/formatters';
 
@@ -24,8 +26,19 @@ export function ComplaintEditorPage() {
   const { documents } = useDocuments(caseId);
 
   const [saving, setSaving] = useState(false);
+  const [exportingFormat, setExportingFormat] = useState(null);
+  const [draftFormat, setDraftFormat] = useState('CONSUMER_COMMISSION');
+  const [versions, setVersions] = useState([]);
+  const [assisting, setAssisting] = useState(false);
+  const [aiModeNote, setAiModeNote] = useState(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [reviewConfirmed, setReviewConfirmed] = useState(false);
+
+  useEffect(() => {
+    if (caseId) {
+      intelligenceService.listDraftVersions(caseId).then(setVersions).catch(() => {});
+    }
+  }, [caseId]);
 
   const [draft, setDraft] = useState({
     title: '',
@@ -105,18 +118,71 @@ export function ComplaintEditorPage() {
       consumerDetails: prev.consumerDetails,
     }));
     setReviewConfirmed(false);
-    toast.success('Synced editable fields with your local case records.');
+    toast.success('Synced editable fields with your case records.');
+  };
+
+  const handleAiAssist = async () => {
+    setAssisting(true);
+    try {
+      const res = await intelligenceService.assistComplaintDraft(caseId);
+      const suggested = res?.draft || {};
+      setDraft((prev) => ({
+        title: suggested.title || prev.title,
+        consumerDetails: prev.consumerDetails,
+        sellerDetails: suggested.sellerDetails || prev.sellerDetails,
+        description: suggested.description || prev.description,
+        chronology: suggested.chronology || prev.chronology,
+        financialImpact: suggested.financialImpact || prev.financialImpact,
+        requestedRemedy: suggested.requestedRemedy || prev.requestedRemedy,
+        supportingEvidenceList: suggested.supportingEvidenceList || prev.supportingEvidenceList,
+      }));
+      setAiModeNote({
+        mode: res?.ai_mode || 'RAG_ASSISTED',
+        disclaimer: res?.disclaimer || 'Review every factual statement and figure carefully before filing.',
+      });
+      setReviewConfirmed(false);
+      toast.success(`AI draft assistance applied (${res?.ai_mode || 'RAG'}). Review carefully before saving.`);
+    } catch (err) {
+      toast.error(err.message || 'AI draft assistance could not be completed.');
+    } finally {
+      setAssisting(false);
+    }
   };
 
   const handleSaveDraft = async () => {
     setSaving(true);
     try {
-      await saveComplaintDraft(draft);
-      toast.success('Complaint draft saved locally.');
+      await saveComplaintDraft({ ...draft, draftFormat });
+      await intelligenceService
+        .saveDraftVersion(caseId, {
+          draft_format: draftFormat,
+          draft,
+          user_confirmed_facts: reviewConfirmed,
+        })
+        .catch(() => {});
+      intelligenceService.listDraftVersions(caseId).then(setVersions).catch(() => {});
+      toast.success('Complaint draft & version snapshot saved to your case.');
     } catch (err) {
       toast.error(err.message || 'Could not save complaint draft.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleExportFile = async (format) => {
+    if (!reviewConfirmed) {
+      toast.error('Please confirm you have verified all details before exporting.');
+      return;
+    }
+    setExportingFormat(format);
+    try {
+      await saveComplaintDraft({ ...draft, draftFormat }).catch(() => {});
+      await intelligenceService.exportDraftFile(caseId, format, draft);
+      toast.success(`Downloaded ${format.toUpperCase()} complaint file.`);
+    } catch (err) {
+      toast.error(err.message || `Could not export ${format.toUpperCase()}.`);
+    } finally {
+      setExportingFormat(null);
     }
   };
 
@@ -174,6 +240,15 @@ export function ComplaintEditorPage() {
           <Button variant="secondary" size="sm" icon={RefreshCw} onClick={handleLoadFromCaseRecords}>
             Sync Case Records
           </Button>
+          <Button
+            variant="accent"
+            size="sm"
+            icon={Sparkles}
+            loading={assisting}
+            onClick={handleAiAssist}
+          >
+            AI Draft Assist
+          </Button>
           <Button variant="secondary" size="sm" icon={Eye} onClick={() => setPreviewOpen(true)}>
             Preview
           </Button>
@@ -202,9 +277,16 @@ export function ComplaintEditorPage() {
             <div className="gs-banner gs-banner-info">
               <Info size={18} style={{ flexShrink: 0, marginTop: 2 }} />
               <div>
-                <strong>Manual Structured Complaint Editor:</strong> Automated AI complaint drafting
-                is not connected in this frontend-only MVP. Fields below are populated strictly from
-                your locally entered case records and can be edited freely.
+                <strong>Structured Complaint Editor:</strong> Draft fields sync from your verified
+                case facts, timeline, and financial breakdown. You can use{' '}
+                <strong>AI Draft Assist</strong> for CPA 2019–grounded phrasing and edit every
+                section freely before exporting or filing on{' '}
+                <strong>e-daakhil.nic.in</strong>.
+                {aiModeNote && (
+                  <div className="gs-text-xs" style={{ marginTop: 6 }}>
+                    Mode: <strong>{aiModeNote.mode}</strong> — {aiModeNote.disclaimer}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -219,6 +301,19 @@ export function ComplaintEditorPage() {
               }
             >
               <div className="gs-stack">
+                <div style={{ maxWidth: 380 }}>
+                  <Select
+                    label="Complaint Format"
+                    options={[
+                      { value: 'CONSUMER_COMMISSION', label: 'Consumer Commission Filing Preparation' },
+                      { value: 'NCH_GRIEVANCE', label: 'NCH Pre-Litigation Grievance Summary' },
+                      { value: 'SELLER_COMPLAINT', label: 'Seller / Service Provider Formal Notice' },
+                      { value: 'FOLLOW_UP_LETTER', label: 'Escalation / Follow-Up Reminder Letter' },
+                    ]}
+                    value={draftFormat}
+                    onChange={(e) => setDraftFormat(e.target.value)}
+                  />
+                </div>
                 <Input
                   label="Complaint Title"
                   value={draft.title}
@@ -311,7 +406,7 @@ export function ComplaintEditorPage() {
 
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   <Button variant="primary" icon={Save} loading={saving} onClick={handleSaveDraft}>
-                    Save Draft Locally
+                    Save Draft &amp; Version
                   </Button>
                   <Button variant="secondary" icon={Eye} onClick={() => setPreviewOpen(true)}>
                     Preview
@@ -321,13 +416,55 @@ export function ComplaintEditorPage() {
                   </Button>
                   <Button
                     variant="accent"
+                    icon={Download}
+                    loading={exportingFormat === 'pdf'}
+                    disabled={!reviewConfirmed}
+                    onClick={() => handleExportFile('pdf')}
+                  >
+                    Export PDF
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    icon={Download}
+                    loading={exportingFormat === 'docx'}
+                    disabled={!reviewConfirmed}
+                    onClick={() => handleExportFile('docx')}
+                  >
+                    Export DOCX
+                  </Button>
+                  <Button
+                    variant="secondary"
                     icon={Printer}
                     disabled={!reviewConfirmed}
                     onClick={handlePrint}
                   >
-                    Print / Save as PDF
+                    Print View
                   </Button>
                 </div>
+
+                {versions.length > 0 && (
+                  <div style={{ paddingTop: 8, borderTop: '1px solid var(--color-border)' }}>
+                    <div className="gs-text-xs gs-muted" style={{ fontWeight: 700, marginBottom: 4 }}>
+                      Saved Draft Versions ({versions.length})
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      {versions.slice(0, 5).map((v) => (
+                        <Button
+                          key={v.id}
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setDraft(v.draft_payload);
+                            setDraftFormat(v.draft_format || 'CONSUMER_COMMISSION');
+                            toast.success(`Loaded Version #${v.version_number}`);
+                          }}
+                        >
+                          v{v.version_number} ({v.draft_format})
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </Card>
           </div>

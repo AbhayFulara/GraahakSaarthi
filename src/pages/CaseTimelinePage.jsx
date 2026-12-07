@@ -28,6 +28,9 @@ const TIMELINE_EVENT_TYPES = [
   { value: 'refund_requested', label: 'Refund Requested' },
   { value: 'seller_response', label: 'Seller Response' },
   { value: 'complaint_created', label: 'Complaint Created' },
+  { value: 'COMMUNICATION', label: 'Seller Communication' },
+  { value: 'HEARING', label: 'Hearing / Notice Milestone' },
+  { value: 'USER_INPUT', label: 'User Input / Note' },
   { value: 'other', label: 'Other Milestone' },
 ];
 
@@ -163,7 +166,7 @@ export function CaseTimelinePage() {
         {!loading && !error && events.length > 0 && (
           <Card
             title={`Chronological Events (${events.length})`}
-            subtitle="Sorted automatically by event date. Only user-entered events appear here."
+            subtitle="Sorted by event date. User-added events and verified system workflow milestones appear here."
           >
             <div className="gs-timeline">
               {events.map((evt) => {
@@ -186,6 +189,7 @@ export function CaseTimelinePage() {
                       <div className="gs-row-between" style={{ marginBottom: 6 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                           <Badge tone="info">{typeLabel}</Badge>
+                          {evt.isSystem && <Badge tone="neutral">System Milestone</Badge>}
                           <strong style={{ color: 'var(--color-navy)' }}>{evt.title}</strong>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -196,20 +200,24 @@ export function CaseTimelinePage() {
                             <Calendar size={13} />
                             {formatDate(evt.eventDate)}
                           </span>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            icon={Edit3}
-                            onClick={() => openEditModal(evt)}
-                            aria-label={`Edit ${evt.title}`}
-                          />
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            icon={Trash2}
-                            onClick={() => setDeleteTarget(evt)}
-                            aria-label={`Delete ${evt.title}`}
-                          />
+                          {!evt.isSystem && (
+                            <>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                icon={Edit3}
+                                onClick={() => openEditModal(evt)}
+                                aria-label={`Edit ${evt.title}`}
+                              />
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                icon={Trash2}
+                                onClick={() => setDeleteTarget(evt)}
+                                aria-label={`Delete ${evt.title}`}
+                              />
+                            </>
+                          )}
                         </div>
                       </div>
 

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
   ChevronDown,
   Compass,
@@ -185,138 +184,134 @@ export function CustomerJourneySection() {
       </div>
 
       {/* Image Viewer Modal */}
-      {activeModal === 'image' &&
-        createPortal(
-          <div
-            className="gs-journey-modal-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-label="5-Stage Customer Journey Image Viewer"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) closeModal();
-            }}
-          >
-            <div className="gs-journey-modal gs-journey-modal--image">
-              <div className="gs-journey-modal-header">
-                <div className="gs-journey-modal-heading-group">
-                  <h3 className="gs-journey-modal-title">
-                    5-Stage Customer Journey — Visual Overview
-                  </h3>
-                  <p className="gs-journey-modal-subtitle">
-                    Rahul&apos;s journey with GraahakSaarthi from defective phone to structured grievance.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  className="gs-journey-modal-close"
-                  onClick={closeModal}
-                  aria-label="Close image viewer"
-                >
-                  <X size={18} aria-hidden="true" />
-                </button>
+      {activeModal === 'image' && (
+        <div
+          className="gs-journey-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="5-Stage Customer Journey Image Viewer"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeModal();
+          }}
+        >
+          <div className="gs-journey-modal gs-journey-modal--image">
+            <div className="gs-journey-modal-header">
+              <div className="gs-journey-modal-heading-group">
+                <h3 className="gs-journey-modal-title">
+                  5-Stage Customer Journey — Visual Overview
+                </h3>
+                <p className="gs-journey-modal-subtitle">
+                  Rahul&apos;s journey with GraahakSaarthi from defective phone to structured grievance.
+                </p>
               </div>
 
-              <div className="gs-journey-image-viewport">
-                <img
-                  src={JOURNEY_IMAGE_SRC}
-                  alt="Rahul's 5-stage consumer journey with GraahakSaarthi"
-                  className="gs-journey-full-image"
-                />
-              </div>
+              <button
+                type="button"
+                className="gs-journey-modal-close"
+                onClick={closeModal}
+                aria-label="Close image viewer"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
             </div>
-          </div>,
-          document.body
-        )}
+
+            <div className="gs-journey-image-viewport">
+              <img
+                src={JOURNEY_IMAGE_SRC}
+                alt="Rahul's 5-stage consumer journey with GraahakSaarthi"
+                className="gs-journey-full-image"
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Video Player Modal */}
-      {activeModal === 'video' &&
-        createPortal(
-          <div
-            className="gs-journey-modal-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Rahul's 30-Second Story Video"
-            onClick={(e) => {
-              if (e.target === e.currentTarget) closeModal();
-            }}
-          >
-            <div className="gs-journey-modal gs-journey-modal--video">
-              <div className="gs-journey-modal-header">
-                <div className="gs-journey-modal-heading-group">
-                  <h3 className="gs-journey-modal-title">
-                    Rahul&apos;s 30-Second Story with GraahakSaarthi
-                  </h3>
-                  <p className="gs-journey-modal-subtitle">
-                    Press Play to watch with narration and sound.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  className="gs-journey-modal-close"
-                  onClick={closeModal}
-                  aria-label="Close story video"
-                >
-                  <X size={18} aria-hidden="true" />
-                </button>
+      {activeModal === 'video' && (
+        <div
+          className="gs-journey-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Rahul's 30-Second Story Video"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeModal();
+          }}
+        >
+          <div className="gs-journey-modal gs-journey-modal--video">
+            <div className="gs-journey-modal-header">
+              <div className="gs-journey-modal-heading-group">
+                <h3 className="gs-journey-modal-title">
+                  Rahul&apos;s 30-Second Story with GraahakSaarthi
+                </h3>
+                <p className="gs-journey-modal-subtitle">
+                  Press Play to watch with narration and sound.
+                </p>
               </div>
 
-              <div className="gs-journey-video-container">
-                {videoError ? (
-                  <div className="gs-journey-video-fallback" role="alert">
-                    <p>
-                      We could not load the story video right now. Please check your connection or
-                      browser media support and try again.
-                    </p>
-                    <button
-                      type="button"
-                      className="gs-journey-replay-btn"
-                      onClick={() => {
-                        setVideoError(false);
-                        if (videoRef.current) videoRef.current.load();
-                      }}
-                    >
-                      <RotateCcw size={16} aria-hidden="true" />
-                      <span>Retry Video</span>
-                    </button>
-                  </div>
-                ) : (
-                  <div className="gs-journey-video-frame">
-                    <video
-                      ref={videoRef}
-                      className="gs-journey-video-el"
-                      src={STORY_VIDEO_SRC}
-                      controls
-                      playsInline
-                      preload="metadata"
-                      onEnded={() => setVideoEnded(true)}
-                      onPlay={() => setVideoEnded(false)}
-                      onError={() => setVideoError(true)}
-                    >
-                      Your browser does not support HTML5 video playback.
-                    </video>
-                  </div>
-                )}
-
-                {videoEnded && !videoError && (
-                  <div className="gs-journey-video-ended-bar">
-                    <span>Story playback finished.</span>
-                    <button
-                      type="button"
-                      className="gs-journey-replay-btn"
-                      onClick={handleReplayVideo}
-                    >
-                      <RotateCcw size={15} aria-hidden="true" />
-                      <span>Replay Story Video</span>
-                    </button>
-                  </div>
-                )}
-              </div>
+              <button
+                type="button"
+                className="gs-journey-modal-close"
+                onClick={closeModal}
+                aria-label="Close story video"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
             </div>
-          </div>,
-          document.body
-        )}
+
+            <div className="gs-journey-video-container">
+              {videoError ? (
+                <div className="gs-journey-video-fallback" role="alert">
+                  <p>
+                    We could not load the story video right now. Please check your connection or
+                    browser media support and try again.
+                  </p>
+                  <button
+                    type="button"
+                    className="gs-journey-replay-btn"
+                    onClick={() => {
+                      setVideoError(false);
+                      if (videoRef.current) videoRef.current.load();
+                    }}
+                  >
+                    <RotateCcw size={16} aria-hidden="true" />
+                    <span>Retry Video</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="gs-journey-video-frame">
+                  <video
+                    ref={videoRef}
+                    className="gs-journey-video-el"
+                    src={STORY_VIDEO_SRC}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    onEnded={() => setVideoEnded(true)}
+                    onPlay={() => setVideoEnded(false)}
+                    onError={() => setVideoError(true)}
+                  >
+                    Your browser does not support HTML5 video playback.
+                  </video>
+                </div>
+              )}
+
+              {videoEnded && !videoError && (
+                <div className="gs-journey-video-ended-bar">
+                  <span>Story playback finished.</span>
+                  <button
+                    type="button"
+                    className="gs-journey-replay-btn"
+                    onClick={handleReplayVideo}
+                  >
+                    <RotateCcw size={15} aria-hidden="true" />
+                    <span>Replay Story Video</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

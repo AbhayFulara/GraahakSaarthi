@@ -17,11 +17,19 @@ import {
   Calculator,
   FileEdit,
   CheckSquare,
+  ShieldAlert,
+  BookOpen,
+  FlaskConical,
+  FileCheck2,
+  Landmark,
+  ListChecks,
 } from 'lucide-react';
 import { BrandLogo } from '../common';
+import { useAuth } from '../../context/AuthContext';
 
 export function Sidebar({ isOpen, onClose }) {
   const { id: caseId } = useParams();
+  const { isAuthenticated, user } = useAuth();
 
   const closeOnMobile = () => {
     if (onClose) onClose();
@@ -90,7 +98,31 @@ export function Sidebar({ isOpen, onClose }) {
             className={({ isActive }) => `gs-sidebar-link ${isActive ? 'is-active' : ''}`}
           >
             <Scale size={17} />
-            <span>Consumer Rights Assistant</span>
+            <span>Consumer Rights AI</span>
+          </NavLink>
+          <NavLink
+            to="/fraud-triage"
+            onClick={closeOnMobile}
+            className={({ isActive }) => `gs-sidebar-link ${isActive ? 'is-active' : ''}`}
+          >
+            <ShieldAlert size={17} />
+            <span>Scam / Fraud Triage</span>
+          </NavLink>
+          <NavLink
+            to="/legal"
+            onClick={closeOnMobile}
+            className={({ isActive }) => `gs-sidebar-link ${isActive ? 'is-active' : ''}`}
+          >
+            <BookOpen size={17} />
+            <span>Legal Rules &amp; Versions</span>
+          </NavLink>
+          <NavLink
+            to="/grievance-platforms"
+            onClick={closeOnMobile}
+            className={({ isActive }) => `gs-sidebar-link ${isActive ? 'is-active' : ''}`}
+          >
+            <Landmark size={17} />
+            <span>NCH &amp; e-Jagriti</span>
           </NavLink>
 
           {caseId && caseId !== 'new' && (
@@ -148,12 +180,36 @@ export function Sidebar({ isOpen, onClose }) {
                 <span>Grievance Route</span>
               </NavLink>
               <NavLink
+                to={`/case/${caseId}/action-plan`}
+                onClick={closeOnMobile}
+                className={({ isActive }) => `gs-sidebar-link ${isActive ? 'is-active' : ''}`}
+              >
+                <ListChecks size={17} />
+                <span>Action Plan</span>
+              </NavLink>
+              <NavLink
                 to={`/case/${caseId}/loss`}
                 onClick={closeOnMobile}
                 className={({ isActive }) => `gs-sidebar-link ${isActive ? 'is-active' : ''}`}
               >
                 <Calculator size={17} />
                 <span>Financial Impact</span>
+              </NavLink>
+              <NavLink
+                to={`/case/${caseId}/simulator`}
+                onClick={closeOnMobile}
+                className={({ isActive }) => `gs-sidebar-link ${isActive ? 'is-active' : ''}`}
+              >
+                <FlaskConical size={17} />
+                <span>What-if Simulator</span>
+              </NavLink>
+              <NavLink
+                to={`/case/${caseId}/preparation`}
+                onClick={closeOnMobile}
+                className={({ isActive }) => `gs-sidebar-link ${isActive ? 'is-active' : ''}`}
+              >
+                <FileCheck2 size={17} />
+                <span>Commission Prep</span>
               </NavLink>
               <NavLink
                 to={`/case/${caseId}/draft`}
@@ -197,7 +253,9 @@ export function Sidebar({ isOpen, onClose }) {
 
         <div className="gs-sidebar-footer">
           <div className="gs-text-xs" style={{ color: '#9cb4cf', padding: '4px 8px', lineHeight: 1.4 }}>
-            Browser-only MVP mode · Cases saved locally on this device
+            {isAuthenticated
+              ? `Connected · ${user?.email || 'Consumer Account'}`
+              : 'Sign in to sync cases with MySQL & AI'}
           </div>
         </div>
       </aside>

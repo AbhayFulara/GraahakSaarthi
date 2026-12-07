@@ -8,17 +8,22 @@ import {
   Check,
   CheckCircle2,
   FileUp,
+  Mic,
+  MicOff,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { AppLayout } from '../components/layout/AppLayout';
 import { Button, Card, Input, Select, Textarea } from '../components/common';
 import { useCases } from '../hooks/useCases';
 import { useDocuments } from '../hooks/useDocuments';
+import { intelligenceService } from '../services/intelligenceService';
 import {
   EVIDENCE_DOCUMENT_TYPES,
   MVP_ISSUE_CATEGORIES,
   REQUESTED_REMEDIES,
 } from '../utils/constants';
+import { BACKEND_TO_UI_CATEGORY } from '../utils/mappers';
 import { formatCurrencyINR, formatFileSize, getCategoryLabel } from '../utils/formatters';
 import { validateUploadFile } from '../utils/validators';
 
@@ -53,7 +58,71 @@ export function NewCaseWizardPage() {
   });
 
   const [queuedDocs, setQueuedDocs] = useState([]);
-  const [defaultDocType, setDefaultDocType] = useState('invoice');
+  const [defaultDocType, setDefaultDocType] = useState('TAX_INVOICE');
+  const [voiceListening, setVoiceListening] = useState(false);
+  const [voiceLang, setVoiceLang] = useState('en-IN');
+  const [voiceSuggestions, setVoiceSuggestions] = useState(null);
+  const [structuringVoice, setStructuringVoice] = useState(false);
+
+  const handleVoiceRecord = () => {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      toast.error('Live voice recognition is unsupported in this browser. Type or paste your story below.');
+      return;
+    }
+    const recognition = new SpeechRec();
+    recognition.lang = voiceLang;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    setVoiceListening(true);
+
+    recognition.onresult = (event) => {
+      const spoken = event.results?.[0]?.[0]?.transcript || '';
+      if (!spoken.trim()) {
+        toast.error('No speech transcript was produced. Please try again or type manually.');
+        return;
+      }
+      setFormData((prev) => ({
+        ...prev,
+        description: prev.description ? `${prev.description}\n${spoken}` : spoken,
+      }));
+      toast.success('Voice transcript captured. Review and edit before saving.');
+    };
+    recognition.onerror = (ev) => {
+      toast.error(
+        ev.error === 'not-allowed'
+          ? 'Microphone permission denied. Enable microphone access or type your problem.'
+          : `Speech recognition error: ${ev.error || 'unknown'}`
+      );
+      setVoiceListening(false);
+    };
+    recognition.onend = () => setVoiceListening(false);
+    try {
+      recognition.start();
+    } catch {
+      setVoiceListening(false);
+    }
+  };
+
+  const handleStructureFromDescription = async () => {
+    if (formData.description.trim().length < 10) {
+      toast.error('Enter or speak at least 10 characters first so AI can suggest structured fields.');
+      return;
+    }
+    setStructuringVoice(true);
+    try {
+      const res = await intelligenceService.transcribeVoice({
+        transcript_text: formData.description,
+        language_hint: voiceLang,
+      });
+      setVoiceSuggestions(res);
+      toast.success('Review extracted suggestions below before applying.');
+    } catch (err) {
+      toast.error(err.message || 'Could not extract suggestions.');
+    } finally {
+      setStructuringVoice(false);
+    }
+  };
 
   const updateField = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -309,11 +378,99 @@ export function NewCaseWizardPage() {
                 label="Problem Description"
                 required
                 rows={6}
-                placeholder="State factual details: what was ordered, what went wrong, dates of contacting customer care, and what the seller replied..."
+                placeholder="State factual details (English, Hindi, or Hinglish): what was ordered, what went wrong, dates of contacting customer care, and what the seller replied..."
                 value={formData.description}
                 onChange={(e) => updateField('description', e.target.value)}
                 hint="Minimum 20 characters. Stick strictly to verified facts."
               />
+
+              <div
+                style={{
+                  padding: 12,
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--color-border)',
+                  backgroundColor: 'var(--color-surface-muted)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                  <select
+                    className="gs-select"
+                    style={{ width: 'auto', padding: '6px 10px', fontSize: '0.82rem' }}
+                    value={voiceLang}
+                    onChange={(e) => setVoiceLang(e.target.value)}
+                    aria-label="Voice input language"
+                  >
+                    <option value="en-IN">Voice: English (India)</option>
+                    <option value="hi-IN">Voice: Hindi / Hinglish</option>
+                  </select>
+                  <Button
+                    type="button"
+                    variant={voiceListening ? 'danger' : 'secondary'}
+                    size="sm"
+                    icon={voiceListening ? MicOff : Mic}
+                    onClick={handleVoiceRecord}
+                    disabled={voiceListening}
+                  >
+                    {voiceListening ? 'Listening...' : 'Speak Issue'}
+                  </Button>
+                </div>
+                <Button
+                  type="button"
+                  variant="accent"
+                  size="sm"
+                  icon={Sparkles}
+                  loading={structuringVoice}
+                  onClick={handleStructureFromDescription}
+                >
+                  Suggest Amounts &amp; Category
+                </Button>
+              </div>
+
+              {voiceSuggestions?.suggested_case_fields && (
+                <div className="gs-banner gs-banner-info">
+                  <div style={{ flex: 1 }}>
+                    <strong>Suggested Fields (Confirm Before Applying):</strong>
+                    <div className="gs-text-xs" style={{ marginTop: 4 }}>
+                      Suggested Category: <strong>{voiceSuggestions.suggested_case_fields.suggested_category}</strong>{' '}
+                      · Amounts Found:{' '}
+                      <strong>
+                        {(voiceSuggestions.suggested_case_fields.detected_amounts_inr || []).join(', ') || 'None'}
+                      </strong>{' '}
+                      · Dates:{' '}
+                      <strong>
+                        {(voiceSuggestions.suggested_case_fields.detected_dates || []).join(', ') || 'None'}
+                      </strong>
+                    </div>
+                    <div style={{ marginTop: 8 }}>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="primary"
+                        onClick={() => {
+                          const s = voiceSuggestions.suggested_case_fields;
+                          const uiCat = BACKEND_TO_UI_CATEGORY[s.suggested_category] || formData.category;
+                          const firstAmt = s.detected_amounts_inr?.[0]
+                            ? String(s.detected_amounts_inr[0]).replace(/,/g, '')
+                            : formData.amountInvolved;
+                          setFormData((p) => ({
+                            ...p,
+                            category: uiCat || p.category,
+                            amountInvolved: firstAmt || p.amountInvolved,
+                          }));
+                          toast.success('Confirmed suggestions applied.');
+                        }}
+                      >
+                        Apply Suggested Category &amp; Amount
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -395,8 +552,8 @@ export function NewCaseWizardPage() {
               <div>
                 <h2 className="gs-section-title">Step 4: Add Supporting Documents (Optional)</h2>
                 <p className="gs-text-sm gs-muted" style={{ marginTop: 4 }}>
-                  Select invoices, receipts, warranty cards, or screenshots to store locally with
-                  this case. You can also manage documents later in the Evidence Centre.
+                  Select invoices, receipts, warranty cards, or screenshots to attach to this
+                  case. You can also manage or inspect documents later in the Evidence Centre.
                 </p>
               </div>
 
@@ -426,7 +583,7 @@ export function NewCaseWizardPage() {
                   Click to attach supporting documents
                 </div>
                 <p className="gs-text-xs gs-muted" style={{ marginTop: 4 }}>
-                  PDF, JPG, PNG, WEBP up to 10 MB per file (stored locally in browser IndexedDB)
+                  PDF, JPG, PNG, WEBP up to 10 MB per file (uploaded securely to your case vault)
                 </p>
               </label>
 
@@ -473,8 +630,8 @@ export function NewCaseWizardPage() {
               <div>
                 <h2 className="gs-section-title">Step 5: Review &amp; Create Case</h2>
                 <p className="gs-text-sm gs-muted" style={{ marginTop: 4 }}>
-                  Review your entered details carefully. Creating the case saves it locally without
-                  generating synthetic AI analysis.
+                  Review your entered details carefully. Creating the case saves it to your workspace
+                  and readies it for evidence analysis and rights intelligence.
                 </p>
               </div>
 
@@ -518,7 +675,7 @@ export function NewCaseWizardPage() {
                   <span className="gs-text-xs gs-muted">Supporting Documents</span>
                   <div style={{ fontWeight: 600 }}>
                     {queuedDocs.length > 0
-                      ? `${queuedDocs.length} document(s) ready to save locally`
+                      ? `${queuedDocs.length} document(s) ready to upload`
                       : 'None attached yet'}
                   </div>
                 </div>
@@ -572,7 +729,7 @@ export function NewCaseWizardPage() {
                 loading={submitting}
                 onClick={handleCreateCase}
               >
-                Create Case Locally
+                Create Case
               </Button>
             )}
           </div>

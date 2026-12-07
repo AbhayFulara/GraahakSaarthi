@@ -24,13 +24,13 @@ const PRINCIPLES = [
   },
   {
     icon: Info,
-    title: 'Transparent AI Limitations',
-    desc: 'In this frontend-only stage, automated document extraction, evidence classification, rights answers, and route recommendations display honest unavailable states until connected services are enabled.',
+    title: 'Transparent AI Operating Modes',
+    desc: 'GraahakSaarthi explicitly discloses whether an output came from Gemini LLM synthesis (GEMINI_RAG), local Hybrid RAG retrieval (LOCAL_HYBRID_RAG), or deterministic rules, and marks missing LLM configuration honestly.',
   },
   {
     icon: CheckCircle2,
-    title: 'Evidence Organization & Local Storage Clarity',
-    desc: 'Currently, cases and documents are stored locally inside your browser (localStorage and IndexedDB) so you can work without creating an account. No unverified claims about remote encryption or cloud storage are made.',
+    title: 'Authenticated Account & Database Isolation',
+    desc: 'Cases, documents, timelines, loss calculations, and tasks are stored in MySQL under strict user ownership checks. Browser storage is reserved strictly for non-sensitive UI theme preferences.',
   },
   {
     icon: Scale,

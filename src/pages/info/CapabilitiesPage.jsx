@@ -16,59 +16,59 @@ import { Badge, Button, Card } from '../../components/common';
 const PLATFORM_CAPABILITIES = [
   {
     icon: Upload,
-    title: 'Structured Evidence Centre',
-    availability: 'Available Now (Frontend)',
+    title: 'Structured Evidence Centre & OCR',
+    availability: 'Active (Server + OCR)',
     tone: 'success',
-    desc: 'Attach, preview, and organize PDFs, JPG/PNG images, receipts, invoices, warranty cards, and chat screenshots directly in your browser.',
+    desc: 'Upload PDFs and images into authenticated MySQL-backed case storage with PyMuPDF text extraction, OCR, and entity parsing.',
   },
   {
     icon: BrainCircuit,
     title: 'Evidence-to-Case Intelligence',
-    availability: 'Future AI Integration',
-    tone: 'warning',
-    desc: 'Prepared workspace for automated document extraction, evidence strength classification, missing-document checks, and inconsistency detection once AI services are connected.',
+    availability: 'Active (AI + Hybrid RAG)',
+    tone: 'success',
+    desc: 'Runs automated 4-pillar evidence strength evaluation, missing-proof checks, contradiction detection, and CPA 2019 statutory analysis.',
   },
   {
     icon: Scale,
-    title: 'Plain-Language Consumer Rights',
-    availability: 'Future AI Integration',
-    tone: 'warning',
-    desc: 'Dedicated case-aware question and reference layout designed to explain relevant consumer rights without fabricating laws or citations.',
+    title: 'Consumer Rights AI Assistant',
+    availability: 'Active (Hybrid RAG)',
+    tone: 'success',
+    desc: 'Case-aware statutory Q&A grounded in indexed Consumer Protection Act, 2019 provisions with verified citations and explicit AI mode disclosure.',
   },
   {
     icon: RouteIcon,
-    title: 'Grievance Route Navigator',
-    availability: 'Future Rules Integration',
-    tone: 'warning',
-    desc: 'Structured pathway view covering seller contact, National Consumer Helpline, and Consumer Commission preparation once verified route rules are connected.',
+    title: 'India Consumer Route Engine',
+    availability: 'Active (Rule Engine)',
+    tone: 'success',
+    desc: 'Deterministic sector-aware routing covering E-Commerce, Banking (RB-IOS 2026), Insurance (IRDAI), Telecom, Food, Air Travel, and Consumer Commissions.',
   },
   {
     icon: Calculator,
-    title: 'Financial Impact Calculator',
-    availability: 'Available Now (Frontend)',
+    title: 'Financial Impact & Interest Calculator',
+    availability: 'Active (MySQL Snapshot)',
     tone: 'success',
-    desc: 'Add, edit, and total documented expenses in INR while clearly separating actual monetary loss from non-guaranteed potential remedies.',
+    desc: 'Computes gross/net documented monetary loss and simple interest snapshots while clearly separating documented loss from potential remedies.',
   },
   {
     icon: FileEdit,
-    title: 'Complaint Editor',
-    availability: 'Available Now (Frontend)',
+    title: 'AI-Assisted Complaint Editor & Export',
+    availability: 'Active (PDF & DOCX)',
     tone: 'success',
-    desc: 'Edit structured complaint sections manually, sync from your case records, preview, copy complaint text, and print cleanly.',
+    desc: 'Generate, edit, preview, copy, print, or export structured complaint packages in PDF and DOCX formats after confirming facts.',
   },
   {
     icon: CheckSquare,
-    title: 'Case Tracking',
-    availability: 'Available Now (Frontend)',
+    title: 'Case Tracking, Simulator & Prep',
+    availability: 'Active (MySQL Persistence)',
     tone: 'success',
-    desc: 'Manage case status, reference numbers, milestones, manual progress updates, and follow-up tasks locally.',
+    desc: 'Manage status, escalation milestones, follow-up tasks, What-if simulations, Scam/Fraud Triage, and Commission Preparation packages.',
   },
   {
     icon: ShieldCheck,
-    title: 'Transparent AI Assistance',
+    title: 'Transparent AI Operating Modes',
     availability: 'Core Design Principle',
     tone: 'info',
-    desc: 'Clearly distinguishes user-entered records from future AI-assisted observations and always shows honest unavailable states rather than synthetic outputs.',
+    desc: 'Distinguishes user facts, OCR extractions, AI inferences (GEMINI_RAG vs LOCAL_HYBRID_RAG), and official statutory citations without fabrication.',
   },
 ];
 
@@ -77,7 +77,7 @@ export function CapabilitiesPage() {
     <InformationalPageLayout
       eyebrow="Platform Capabilities"
       title="Tools Built for Structured Consumer Resolution"
-      subtitle="GraahakSaarthi clearly separates features that work locally today from capabilities that depend on future AI integration."
+      subtitle="GraahakSaarthi combines deterministic Indian statutory rules, authenticated MySQL persistence, document OCR, and grounded Hybrid RAG."
     >
       <div className="gs-stack-lg">
         <div className="gs-grid-2">

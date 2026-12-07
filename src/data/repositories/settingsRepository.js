@@ -24,23 +24,24 @@ export const settingsRepository = {
   },
 
   async getStorageSummary() {
-    const [cases, documents, tasks] = await Promise.all([
-      caseRepository.listCases(),
-      documentRepository.listAllDocuments(),
-      taskRepository.listAllTasks(),
-    ]);
+    try {
+      const [cases, documents, tasks] = await Promise.all([
+        caseRepository.listCases(),
+        documentRepository.listAllDocuments(),
+        taskRepository.listAllTasks(),
+      ]);
 
-    return {
-      caseCount: cases.length,
-      documentCount: documents.length,
-      taskCount: tasks.length,
-    };
+      return {
+        caseCount: cases.length,
+        documentCount: documents.length,
+        taskCount: tasks.length,
+      };
+    } catch {
+      return { caseCount: 0, documentCount: 0, taskCount: 0 };
+    }
   },
 
   async clearAllLocalData() {
-    caseRepository.clearAll();
-    taskRepository.clearAll();
-    await documentRepository.clearAll();
     localStorage.removeItem(SETTINGS_KEY);
     localStorage.removeItem('gs_preferred_language');
     return { ...DEFAULT_SETTINGS };

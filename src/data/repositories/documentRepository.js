@@ -1,160 +1,119 @@
-import { generateId, readJson, writeJson } from './storageHelper';
+import { api, extractApiError } from '../../services/api';
+import { normalizeDocType } from '../../utils/mappers';
 
-const DOCS_META_KEY = 'gs_documents_v1';
-const DB_NAME = 'graahaksaarthi_docs_db';
-const STORE_NAME = 'files';
-
-function openDocsDb() {
-  return new Promise((resolve, reject) => {
-    if (typeof indexedDB === 'undefined') {
-      reject(new Error('IndexedDB unavailable'));
-      return;
-    }
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME);
-      }
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-async function putBlob(docId, file) {
-  try {
-    const db = await openDocsDb();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).put(file, docId);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    db.close();
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function getBlob(docId) {
-  try {
-    const db = await openDocsDb();
-    const result = await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const req = tx.objectStore(STORE_NAME).get(docId);
-      req.onsuccess = () => resolve(req.result || null);
-      req.onerror = () => reject(req.error);
-    });
-    db.close();
-    return result;
-  } catch {
-    return null;
-  }
-}
-
-async function removeBlob(docId) {
-  try {
-    const db = await openDocsDb();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).delete(docId);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    db.close();
-  } catch {
-    // Ignore cleanup errors if IndexedDB unavailable
-  }
-}
-
-function getAllMeta() {
-  const list = readJson(DOCS_META_KEY, []);
-  return Array.isArray(list) ? list : [];
-}
-
-function saveAllMeta(docs) {
-  writeJson(DOCS_META_KEY, docs);
+function mapBackendDocToUi(raw) {
+  return {
+    id: String(raw.id),
+    caseId: String(raw.case_id),
+    fileName: raw.original_filename,
+    storedFilename: raw.stored_filename,
+    fileSize: Number(raw.file_size || 0),
+    mimeType: raw.mime_type || 'application/octet-stream',
+    documentType: raw.document_type || 'OTHER',
+    notes: raw.description || '',
+    storageMode: 'mysql+disk',
+    extractionStatus: raw.extraction_status || 'pending',
+    extractedText: raw.extracted_text || '',
+    classification: 'UNVERIFIED',
+    createdAt: raw.created_at,
+  };
 }
 
 export const documentRepository = {
   async listAllDocuments() {
-    const docs = getAllMeta();
-    return docs.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    try {
+      const { data: casesRes } = await api.get('/cases', { params: { page: 1, limit: 100 } });
+      const cases = Array.isArray(casesRes?.data) ? casesRes.data : [];
+      if (cases.length === 0) return [];
+
+      const results = await Promise.all(
+        cases.map((c) =>
+          api
+            .get(`/cases/${c.id}/documents`)
+            .then((res) => (Array.isArray(res.data?.data) ? res.data.data : []))
+            .catch(() => [])
+        )
+      );
+
+      return results
+        .flat()
+        .map(mapBackendDocToUi)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    } catch (err) {
+      throw new Error(extractApiError(err, 'Unable to load documents.'));
+    }
   },
 
   async listByCase(caseId) {
-    const docs = getAllMeta();
-    return docs
-      .filter((d) => d.caseId === caseId)
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    try {
+      const { data } = await api.get(`/cases/${caseId}/documents`);
+      const rows = Array.isArray(data?.data) ? data.data : [];
+      return rows
+        .map(mapBackendDocToUi)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    } catch (err) {
+      throw new Error(extractApiError(err, 'Unable to load case documents.'));
+    }
   },
 
   async addDocument(caseId, file, metadata = {}) {
-    const id = generateId('doc');
-    const savedBinary = await putBlob(id, file);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('document_type', normalizeDocType(metadata.documentType));
+      if (metadata.notes && metadata.notes.trim()) {
+        formData.append('description', metadata.notes.trim().slice(0, 255));
+      }
 
-    const record = {
-      id,
-      caseId,
-      fileName: file.name,
-      fileSize: file.size,
-      mimeType: file.type || 'application/octet-stream',
-      documentType: metadata.documentType || 'other',
-      notes: metadata.notes || '',
-      storageMode: savedBinary ? 'indexeddb' : 'metadata-only',
-      extractionStatus: 'unavailable',
-      classification: 'UNVERIFIED',
-      createdAt: new Date().toISOString(),
-    };
-
-    const existing = getAllMeta();
-    saveAllMeta([record, ...existing]);
-    return record;
-  },
-
-  async updateDocumentMetadata(docId, patch) {
-    const docs = getAllMeta();
-    const idx = docs.findIndex((d) => d.id === docId);
-    if (idx === -1) throw new Error('Document not found.');
-    docs[idx] = { ...docs[idx], ...patch };
-    saveAllMeta(docs);
-    return docs[idx];
-  },
-
-  async getDocumentPreviewUrl(docId) {
-    const blob = await getBlob(docId);
-    if (!blob) return null;
-    return URL.createObjectURL(blob);
-  },
-
-  async deleteDocument(docId) {
-    await removeBlob(docId);
-    const docs = getAllMeta().filter((d) => d.id !== docId);
-    saveAllMeta(docs);
-    return true;
-  },
-
-  async deleteByCase(caseId) {
-    const matching = getAllMeta().filter((d) => d.caseId === caseId);
-    for (const doc of matching) {
-      await removeBlob(doc.id);
+      const { data } = await api.post(`/cases/${caseId}/documents`, formData);
+      return mapBackendDocToUi(data?.data);
+    } catch (err) {
+      throw new Error(extractApiError(err, `Could not upload "${file.name}".`));
     }
-    const remaining = getAllMeta().filter((d) => d.caseId !== caseId);
-    saveAllMeta(remaining);
+  },
+
+  async updateDocumentMetadata(docId, patch, caseId) {
+    try {
+      if (!caseId) throw new Error('Case ID is required to update document.');
+      const body = {};
+      if (patch.documentType !== undefined) body.document_type = normalizeDocType(patch.documentType);
+      if (patch.notes !== undefined) body.description = patch.notes ? patch.notes.slice(0, 255) : null;
+
+      const { data } = await api.patch(`/cases/${caseId}/documents/${docId}`, body);
+      return mapBackendDocToUi(data?.data);
+    } catch (err) {
+      throw new Error(extractApiError(err, 'Could not update document metadata.'));
+    }
+  },
+
+  async getDocumentPreviewUrl(docId, caseId) {
+    try {
+      if (!caseId) return null;
+      const response = await api.get(`/cases/${caseId}/documents/${docId}/file`, {
+        responseType: 'blob',
+      });
+      return URL.createObjectURL(response.data);
+    } catch {
+      return null;
+    }
+  },
+
+  async deleteDocument(docId, caseId) {
+    try {
+      if (!caseId) throw new Error('Case ID is required to delete document.');
+      await api.delete(`/cases/${caseId}/documents/${docId}`);
+      return true;
+    } catch (err) {
+      throw new Error(extractApiError(err, 'Could not delete document.'));
+    }
+  },
+
+  async deleteByCase() {
+    // Cascade handled on backend when deleting a case
     return true;
   },
 
   async clearAll() {
-    localStorage.removeItem(DOCS_META_KEY);
-    if (typeof indexedDB !== 'undefined') {
-      await new Promise((resolve) => {
-        const req = indexedDB.deleteDatabase(DB_NAME);
-        req.onsuccess = () => resolve();
-        req.onerror = () => resolve();
-        req.onblocked = () => resolve();
-      });
-    }
+    // No-op in backend-persisted mode
   },
 };

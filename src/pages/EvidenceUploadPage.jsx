@@ -6,6 +6,7 @@ import {
   Eye,
   FileText,
   Info,
+  Sparkles,
   Trash2,
   UploadCloud,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ import {
 } from '../components/common';
 import { useCaseDetails } from '../hooks/useCaseDetails';
 import { useDocuments } from '../hooks/useDocuments';
+import { intelligenceService } from '../services/intelligenceService';
 import { EVIDENCE_DOCUMENT_TYPES } from '../utils/constants';
 import { formatDateTime, formatFileSize } from '../utils/formatters';
 import { validateUploadFile } from '../utils/validators';
@@ -42,10 +44,12 @@ export function EvidenceUploadPage() {
   } = useDocuments(caseId);
 
   const [isDragging, setIsDragging] = useState(false);
-  const [selectedType, setSelectedType] = useState('invoice');
+  const [selectedType, setSelectedType] = useState('TAX_INVOICE');
   const [docNotes, setDocNotes] = useState('');
   const [savingFile, setSavingFile] = useState(false);
   const [saveError, setSaveError] = useState(null);
+  const [analyzingDocId, setAnalyzingDocId] = useState(null);
+  const [analysisResults, setAnalysisResults] = useState({});
 
   const [previewState, setPreviewState] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -73,7 +77,7 @@ export function EvidenceUploadPage() {
         documentType: selectedType,
         notes: docNotes.trim(),
       });
-      toast.success(`Saved "${file.name}" locally in browser storage.`);
+      toast.success(`Uploaded "${file.name}" to your secure case vault.`);
       setDocNotes('');
     } catch (err) {
       setSaveError(err.message || `Could not save "${file.name}".`);
@@ -103,8 +107,22 @@ export function EvidenceUploadPage() {
     if (previewState?.url) {
       URL.revokeObjectURL(previewState.url);
     }
-    const url = await getPreviewUrl(doc.id);
+    const url = await getPreviewUrl(doc.id, caseId);
     setPreviewState({ doc, url });
+  };
+
+  const handleAnalyzeDoc = async (doc) => {
+    setAnalyzingDocId(doc.id);
+    try {
+      const res = await intelligenceService.analyzeDocument(caseId, doc.id);
+      setAnalysisResults((prev) => ({ ...prev, [doc.id]: res }));
+      toast.success(`Document inspection complete (${res.ai_mode || 'EXTRACTOR'}).`);
+      await refreshDocuments();
+    } catch (err) {
+      toast.error(err.message || 'Document inspection failed.');
+    } finally {
+      setAnalyzingDocId(null);
+    }
   };
 
   const handleClosePreview = () => {
@@ -118,8 +136,8 @@ export function EvidenceUploadPage() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await deleteDocument(deleteTarget.id);
-      toast.success('Document removed from local case storage.');
+      await deleteDocument(deleteTarget.id, caseId);
+      toast.success('Document removed from case vault.');
       setDeleteTarget(null);
     } catch (err) {
       toast.error(err.message || 'Could not remove document.');
@@ -144,9 +162,10 @@ export function EvidenceUploadPage() {
         <div className="gs-banner gs-banner-info">
           <Info size={18} style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
-            <strong>Local Browser Storage:</strong> Documents added here are stored locally in your
-            browser so you can organize and preview them immediately. Automated OCR / AI document
-            extraction is not connected in this frontend-only MVP.
+            <strong>Secure Case Evidence Vault:</strong> Documents uploaded here are validated and
+            stored in your authenticated GraahakSaarthi case workspace on the backend server. Use
+            <strong>Inspect / Extract</strong> on PDFs or supported images to extract text and
+            order/amount/date entities cleanly.
           </div>
         </div>
 
@@ -202,7 +221,7 @@ export function EvidenceUploadPage() {
               />
               <div style={{ fontWeight: 700, color: 'var(--color-navy)' }}>
                 {savingFile
-                  ? 'Saving file locally...'
+                  ? 'Uploading file...'
                   : 'Drag & drop supporting files here, or click to select'}
               </div>
               <p className="gs-text-xs gs-muted" style={{ marginTop: 4 }}>
@@ -214,10 +233,10 @@ export function EvidenceUploadPage() {
 
         {/* Stored Documents List */}
         <Card
-          title={`Locally Stored Documents (${documents.length})`}
-          subtitle="Clearly distinguishes locally added documents from future AI-analyzed documents."
+          title={`Uploaded Case Documents (${documents.length})`}
+          subtitle="Track uploaded files alongside extracted text and key invoice/receipt entities."
         >
-          {loading && <Spinner centered label="Loading locally saved documents..." />}
+          {loading && <Spinner centered label="Loading case documents..." />}
 
           {!loading && error && (
             <ErrorState
@@ -260,11 +279,30 @@ export function EvidenceUploadPage() {
                           {doc.fileName}
                         </span>
                         <Badge tone="neutral">{docTypeLabel}</Badge>
-                        <Badge tone="success">Saved Locally</Badge>
-                        <Badge tone="warning">AI Extraction Unavailable</Badge>
+                        <Badge tone="success">Stored on Server</Badge>
+                        <Badge
+                          tone={
+                            doc.extractionStatus === 'ANALYZED' || analysisResults[doc.id]
+                              ? 'info'
+                              : 'neutral'
+                          }
+                        >
+                          {doc.extractionStatus === 'ANALYZED' || analysisResults[doc.id]
+                            ? 'Text / Entities Extracted'
+                            : 'Not Yet Inspected'}
+                        </Badge>
                       </div>
 
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          icon={Sparkles}
+                          loading={analyzingDocId === doc.id}
+                          onClick={() => handleAnalyzeDoc(doc)}
+                        >
+                          Inspect / Extract
+                        </Button>
                         <Button
                           variant="secondary"
                           size="sm"
@@ -299,20 +337,82 @@ export function EvidenceUploadPage() {
                       </p>
                     )}
 
-                    <div
-                      style={{
-                        marginTop: 10,
-                        padding: '8px 12px',
-                        borderRadius: 'var(--radius-sm)',
-                        backgroundColor: 'var(--color-surface)',
-                        border: '1px solid var(--color-border)',
-                      }}
-                    >
-                      <span className="gs-text-xs gs-muted">
-                        Document extraction unavailable — awaiting future OCR/AI service
-                        integration.
-                      </span>
-                    </div>
+                    {(() => {
+                      const inspection = analysisResults[doc.id];
+                      const entities = inspection?.entities || doc.extractedEntities || null;
+                      const previewText = inspection?.extracted_text || doc.extractedText || '';
+                      const observations = inspection?.observations || [];
+                      if (!inspection && !previewText && !entities) {
+                        return (
+                          <div
+                            style={{
+                              marginTop: 10,
+                              padding: '8px 12px',
+                              borderRadius: 'var(--radius-sm)',
+                              backgroundColor: 'var(--color-surface)',
+                              border: '1px solid var(--color-border)',
+                            }}
+                          >
+                            <span className="gs-text-xs gs-muted">
+                              Click <strong>Inspect / Extract</strong> to parse embedded PDF text or
+                              inspect image evidence without fabricating unreadable text.
+                            </span>
+                          </div>
+                        );
+                      }
+                      return (
+                        <div
+                          style={{
+                            marginTop: 10,
+                            padding: '10px 12px',
+                            borderRadius: 'var(--radius-sm)',
+                            backgroundColor: 'var(--color-surface)',
+                            border: '1px solid var(--color-border)',
+                          }}
+                        >
+                          <div className="gs-text-xs" style={{ fontWeight: 700, color: 'var(--color-navy)' }}>
+                            Extraction Result ({inspection?.ai_mode || doc.extractionStatus || 'INSPECTED'})
+                          </div>
+                          {observations.length > 0 && (
+                            <ul className="gs-text-xs gs-muted" style={{ marginTop: 6, paddingLeft: 16 }}>
+                              {observations.map((obs, idx) => (
+                                <li key={idx}>{obs}</li>
+                              ))}
+                            </ul>
+                          )}
+                          {entities && (
+                            <div className="gs-text-xs" style={{ marginTop: 6, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                              {entities.amounts?.length > 0 && (
+                                <span><strong>Amounts:</strong> {entities.amounts.join(', ')}</span>
+                              )}
+                              {entities.dates?.length > 0 && (
+                                <span><strong>Dates:</strong> {entities.dates.join(', ')}</span>
+                              )}
+                              {entities.order_or_invoice_ids?.length > 0 && (
+                                <span><strong>IDs:</strong> {entities.order_or_invoice_ids.join(', ')}</span>
+                              )}
+                              {entities.gstins?.length > 0 && (
+                                <span><strong>GSTIN:</strong> {entities.gstins.join(', ')}</span>
+                              )}
+                            </div>
+                          )}
+                          {previewText && (
+                            <pre
+                              className="gs-text-xs gs-muted"
+                              style={{
+                                marginTop: 8,
+                                maxHeight: 110,
+                                overflow: 'auto',
+                                whiteSpace: 'pre-wrap',
+                                fontFamily: 'inherit',
+                              }}
+                            >
+                              {previewText.slice(0, 600)}
+                            </pre>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
                 );
               })}

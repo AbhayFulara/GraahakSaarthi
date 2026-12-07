@@ -1,0 +1,56 @@
+[
+    {
+        "footnote_id": "CPA2019-FN-001",
+        "act": "Consumer Protection Act, 2019",
+        "footnote_marker": "*",
+        "footnote_type": "territorial_application",
+        "footnote_text": "*. Vide Notifn. No. S.O. 3912(E), dated 30th October, 2019, this Act is made applicable to the Union territory of Jammu and \nKashmir and the Union territory of Ladakh",
+        "source_pdf_page": 6,
+        "linked_provisions": [],
+        "link_confidence": "act_wide",
+        "source_basis": "Original PDF footnote"
+    },
+    {
+        "footnote_id": "CPA2019-FN-002",
+        "act": "Consumer Protection Act, 2019",
+        "footnote_marker": "1",
+        "footnote_type": "commencement",
+        "footnote_text": "1. 20th July, 2020.—S. 2 [Except clauses (4), (13), (14), (16), (40)], s. 3 to 9 (both inclusive), s. 28 to 73 (both inclusive) [Except \nsub-clause (iv) of clause (a) of sub-section (1) of section 58], s. 74 to 81 (both inclusive), s. 82 to 87 (both inclusive), s. 90 and \n91 [Except sections 88, 89, 92 and 93], s. 95, 98,100 and 101 [Except clauses (f) to (m) and clauses (zg), (zh) and (zi) of             \nsub-section 2], s. 102, 103, 105, 106, 107 [Except sections 94, 96, 97, 99, 104], vide Notifn. No. S.O. 2351(E),                   \ndated 15th July, 2020, see Gazette of India, Extraordinary, Part II, sec. 3(ii). \n   24th July, 2020.-- S. 2 [clauses (4), (13), (14), (16), (40)], s. 10 to 27 (both inclusive), sub-clause (iv) of clause (a) of            \nsub-section (1) of section  58, s. 88, 89, 92 and 93, 94, 96, 97 and 99, clause (f) to (m) of sub-section 2 and clauses (zg), (zh) \nand (zi) of sub-section 2 of s. 101, 104, vide Notifn. No. S.O. 2421(E), dated 23rd July 2020, see Gazette of India, \nExtraordinary, Part II, sec. 3(ii).",
+        "source_pdf_page": 6,
+        "linked_provisions": [],
+        "link_confidence": "multiple_provisions_explicitly_listed",
+        "source_basis": "Original PDF commencement note"
+    },
+    {
+        "footnote_id": "CPA2019-FN-003",
+        "act": "Consumer Protection Act, 2019",
+        "footnote_marker": "1",
+        "footnote_type": "amendment",
+        "footnote_text": "1. Ins. by Act 33 of 2021, s. 30 (w.e.f. 04-04-2021).",
+        "source_pdf_page": 28,
+        "linked_provisions": [
+            {
+                "section": 55,
+                "subsection": "1A"
+            }
+        ],
+        "link_confidence": "high",
+        "source_basis": "Superscript marker positioned immediately before subsection (1A)"
+    },
+    {
+        "footnote_id": "CPA2019-FN-004",
+        "act": "Consumer Protection Act, 2019",
+        "footnote_marker": "2",
+        "footnote_type": "amendment",
+        "footnote_text": "2. Subs. by Act 17 of 2026, s. 18 and Sch. II (w.e.f. 25-08-2026).",
+        "source_pdf_page": 28,
+        "linked_provisions": [
+            {
+                "section": 55,
+                "subsection": "1A"
+            }
+        ],
+        "link_confidence": "high",
+        "source_basis": "Superscript marker positioned immediately before subsection (1A)"
+    }
+]

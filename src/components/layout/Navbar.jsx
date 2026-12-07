@@ -2,16 +2,19 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { BrandLogo, Button, ThemeToggle } from '../common';
+import { useAuth } from '../../context/AuthContext';
 
 const NAV_ITEMS = [
   { to: '/how-it-works', label: 'How It Works' },
   { to: '/capabilities', label: 'Capabilities' },
-  { to: '/disputes', label: 'Dispute Coverage' },
+  { to: '/grievance-platforms', label: 'NCH & e-Jagriti' },
+  { to: '/legal', label: 'Legal Rules' },
   { to: '/trust', label: 'Trust & Privacy' },
 ];
 
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { isAuthenticated } = useAuth();
 
   return (
     <header className="gs-public-header">
@@ -34,16 +37,33 @@ export function Navbar() {
 
         <div className="gs-public-actions">
           <ThemeToggle />
-          <Link to="/dashboard">
-            <Button variant="secondary" size="sm">
-              Open Dashboard
-            </Button>
-          </Link>
-          <Link to="/case/new">
-            <Button variant="accent" size="sm">
-              New Complaint
-            </Button>
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <Link to="/dashboard">
+                <Button variant="secondary" size="sm">
+                  Open Dashboard
+                </Button>
+              </Link>
+              <Link to="/case/new">
+                <Button variant="accent" size="sm">
+                  New Complaint
+                </Button>
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link to="/auth/login">
+                <Button variant="secondary" size="sm">
+                  Sign In
+                </Button>
+              </Link>
+              <Link to="/auth/register">
+                <Button variant="accent" size="sm">
+                  Get Started
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
 
         <div className="gs-mobile-menu-btn" style={{ alignItems: 'center', gap: 8 }}>
@@ -75,16 +95,33 @@ export function Navbar() {
         ))}
 
         <div style={{ display: 'flex', gap: 10, paddingTop: 8 }}>
-          <Link to="/dashboard" style={{ flex: 1 }} onClick={() => setMobileMenuOpen(false)}>
-            <Button variant="secondary" block>
-              Open Dashboard
-            </Button>
-          </Link>
-          <Link to="/case/new" style={{ flex: 1 }} onClick={() => setMobileMenuOpen(false)}>
-            <Button variant="accent" block>
-              New Complaint
-            </Button>
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <Link to="/dashboard" style={{ flex: 1 }} onClick={() => setMobileMenuOpen(false)}>
+                <Button variant="secondary" block>
+                  Open Dashboard
+                </Button>
+              </Link>
+              <Link to="/case/new" style={{ flex: 1 }} onClick={() => setMobileMenuOpen(false)}>
+                <Button variant="accent" block>
+                  New Complaint
+                </Button>
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link to="/auth/login" style={{ flex: 1 }} onClick={() => setMobileMenuOpen(false)}>
+                <Button variant="secondary" block>
+                  Sign In
+                </Button>
+              </Link>
+              <Link to="/auth/register" style={{ flex: 1 }} onClick={() => setMobileMenuOpen(false)}>
+                <Button variant="accent" block>
+                  Get Started
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>

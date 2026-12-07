@@ -1,8 +1,17 @@
-import { Link } from 'react-router-dom';
-import { HardDrive, Menu, Plus, Settings } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { LogIn, LogOut, Menu, Plus, Settings, User } from 'lucide-react';
 import { Button, ThemeToggle } from '../common';
+import { useAuth } from '../../context/AuthContext';
 
 export function Topbar({ title = 'Consumer Workspace', onOpenSidebar }) {
+  const { user, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/auth/login');
+  };
+
   return (
     <header className="gs-topbar">
       <div className="gs-topbar-left">
@@ -18,13 +27,21 @@ export function Topbar({ title = 'Consumer Workspace', onOpenSidebar }) {
       </div>
 
       <div className="gs-topbar-right">
-        <span
-          className="gs-user-chip gs-desktop-only"
-          title="Cases and documents are persisted locally in your browser"
-        >
-          <HardDrive size={14} color="var(--color-accent-green)" />
-          <span>Local Workspace</span>
-        </span>
+        {isAuthenticated ? (
+          <span
+            className="gs-user-chip gs-desktop-only"
+            title={`Signed in as ${user?.email || ''}`}
+          >
+            <User size={14} color="var(--color-accent-green)" />
+            <span>{user?.full_name || user?.email || 'Consumer'}</span>
+          </span>
+        ) : (
+          <Link to="/auth/login" className="gs-desktop-only">
+            <Button variant="secondary" size="sm" icon={LogIn}>
+              Sign In
+            </Button>
+          </Link>
+        )}
 
         <ThemeToggle />
 
@@ -37,11 +54,23 @@ export function Topbar({ title = 'Consumer Workspace', onOpenSidebar }) {
         <Link
           to="/settings"
           className="gs-btn gs-btn-ghost gs-btn-sm"
-          aria-label="Preferences and local storage settings"
+          aria-label="Preferences and account settings"
           title="Settings"
         >
           <Settings size={18} />
         </Link>
+
+        {isAuthenticated && (
+          <button
+            type="button"
+            className="gs-btn gs-btn-ghost gs-btn-sm"
+            onClick={handleLogout}
+            aria-label="Sign out"
+            title="Sign Out"
+          >
+            <LogOut size={18} />
+          </button>
+        )}
       </div>
     </header>
   );

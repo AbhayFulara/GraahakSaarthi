@@ -57,7 +57,7 @@ export function DocumentsLibraryPage() {
 
   const handleOpenPreview = async (doc) => {
     if (previewState?.url) URL.revokeObjectURL(previewState.url);
-    const url = await getPreviewUrl(doc.id);
+    const url = await getPreviewUrl(doc.id, doc.caseId);
     setPreviewState({ doc, url });
   };
 
@@ -70,7 +70,7 @@ export function DocumentsLibraryPage() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await deleteDocument(deleteTarget.id);
+      await deleteDocument(deleteTarget.id, deleteTarget.caseId);
       toast.success('Document removed.');
       setDeleteTarget(null);
     } catch (err) {
@@ -86,7 +86,7 @@ export function DocumentsLibraryPage() {
         <div>
           <h1 className="gs-page-title">Documents Library</h1>
           <p className="gs-page-subtitle">
-            View and preview all supporting documents saved locally across your consumer cases.
+            View and preview all supporting documents uploaded across your consumer cases.
           </p>
         </div>
 

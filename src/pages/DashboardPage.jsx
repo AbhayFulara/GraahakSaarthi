@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -9,6 +9,8 @@ import {
   FilePlus2,
   Files,
   FolderOpen,
+  IndianRupee,
+  ShieldCheck,
 } from 'lucide-react';
 import { AppLayout } from '../components/layout/AppLayout';
 import {
@@ -22,6 +24,7 @@ import {
 import { useCases } from '../hooks/useCases';
 import { useCaseTasks } from '../hooks/useCaseTasks';
 import { useDocuments } from '../hooks/useDocuments';
+import { intelligenceService } from '../services/intelligenceService';
 import { MVP_ISSUE_CATEGORIES } from '../utils/constants';
 import { formatCurrencyINR, formatDate, getCategoryLabel } from '../utils/formatters';
 
@@ -37,11 +40,27 @@ export function DashboardPage() {
   const { cases, loading, error, refreshCases } = useCases();
   const { tasks } = useCaseTasks();
   const { documents } = useDocuments();
+  const [serverDashboard, setServerDashboard] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    intelligenceService
+      .getDashboard()
+      .then((data) => {
+        if (active) setServerDashboard(data);
+      })
+      .catch(() => {
+        // Fallback to direct case list metrics
+      });
+    return () => {
+      active = false;
+    };
+  }, [cases.length]);
 
   const activeCases = useMemo(
     () =>
       cases.filter((c) => {
-        const s = (c.status || 'Open').toLowerCase();
+        const s = (c.status || 'PENDING').toLowerCase();
         return s !== 'resolved' && s !== 'closed';
       }),
     [cases]
@@ -101,11 +120,14 @@ export function DashboardPage() {
             <div>
               <h1 className="gs-page-title">Consumer Assistance Workspace</h1>
               <p className="gs-page-subtitle">
-                Organize your consumer complaints, preserve supporting evidence, and prepare
-                structured grievances locally in your browser.
+                Organize your consumer complaints, preserve supporting evidence, track escalation
+                timelines, and prepare CPA 2019 grievances in your GraahakSaarthi account.
               </p>
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <Link to="/fraud-triage">
+                <Button variant="secondary">Scam / Fraud Triage</Button>
+              </Link>
               <Link to="/cases">
                 <Button variant="secondary">My Cases</Button>
               </Link>
@@ -118,11 +140,11 @@ export function DashboardPage() {
           </div>
         </Card>
 
-        {loading && <Spinner centered label="Loading your local cases..." />}
+        {loading && <Spinner centered label="Loading your consumer cases..." />}
 
         {!loading && error && (
           <ErrorState
-            title="Could not load local cases"
+            title="Could not load consumer cases"
             description={error}
             onRetry={refreshCases}
           />
@@ -132,7 +154,7 @@ export function DashboardPage() {
           <EmptyState
             icon={FolderOpen}
             title="No complaints created yet"
-            description="Start by documenting your consumer problem, adding order details, and attaching supporting receipts or screenshots. Everything is saved safely in your browser."
+            description="Start by documenting your consumer problem, adding order details, and attaching supporting receipts or screenshots."
             action={
               <Link to="/case/new">
                 <Button variant="primary" icon={FilePlus2}>
@@ -145,7 +167,7 @@ export function DashboardPage() {
 
         {!loading && !error && cases.length > 0 && (
           <>
-            {/* Real Locally-Computed Summary Strip */}
+            {/* Live Summary Strip */}
             <div className="gs-grid-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))' }}>
               <Card>
                 <div className="gs-row-between">
@@ -155,7 +177,7 @@ export function DashboardPage() {
                   <Briefcase size={16} color="var(--color-secondary-blue)" />
                 </div>
                 <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--color-navy)', marginTop: 6 }}>
-                  {cases.length}
+                  {serverDashboard?.summary?.total_cases ?? cases.length}
                 </div>
               </Card>
 
@@ -191,9 +213,43 @@ export function DashboardPage() {
                   <Files size={16} color="var(--color-secondary-blue)" />
                 </div>
                 <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--color-navy)', marginTop: 6 }}>
-                  {documents.length}
+                  {serverDashboard?.summary?.total_documents ?? documents.length}
                 </div>
               </Card>
+
+              {serverDashboard?.loss_overview && (
+                <Card>
+                  <div className="gs-row-between">
+                    <span className="gs-text-xs gs-muted" style={{ fontWeight: 700 }}>
+                      TOTAL CLAIMED LOSS
+                    </span>
+                    <IndianRupee size={16} color="var(--color-accent-green)" />
+                  </div>
+                  <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-navy)', marginTop: 6 }}>
+                    {formatCurrencyINR(
+                      serverDashboard.loss_overview.total_estimated_claim_inr ||
+                        serverDashboard.loss_overview.total_net_loss_inr ||
+                        serverDashboard.summary?.total_claimed_amount_inr ||
+                        0
+                    )}
+                  </div>
+                </Card>
+              )}
+
+              {serverDashboard?.evidence_overview && (
+                <Card>
+                  <div className="gs-row-between">
+                    <span className="gs-text-xs gs-muted" style={{ fontWeight: 700 }}>
+                      STRONG / EVALUATED CASES
+                    </span>
+                    <ShieldCheck size={16} color="var(--color-secondary-blue)" />
+                  </div>
+                  <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-navy)', marginTop: 6 }}>
+                    {serverDashboard.evidence_overview.strong_evidence_count || 0} /{' '}
+                    {serverDashboard.evidence_overview.evaluated_cases_count || 0}
+                  </div>
+                </Card>
+              )}
             </div>
 
             {/* Active Cases & Action Panels */}
@@ -234,7 +290,7 @@ export function DashboardPage() {
                             <Badge tone="info">{item.referenceNumber}</Badge>
                           </div>
                           <Badge tone={getStatusTone(item.status)}>
-                            {item.status || 'Open'}
+                            {item.status || 'PENDING'}
                           </Badge>
                         </div>
 
@@ -360,6 +416,53 @@ export function DashboardPage() {
                     </div>
                   )}
                 </Card>
+
+                {(serverDashboard?.overdue_milestones?.length > 0 ||
+                  serverDashboard?.upcoming_milestones?.length > 0) && (
+                  <Card
+                    title="Escalation Milestones"
+                    subtitle="Upcoming and overdue deadlines from your complaint timelines"
+                  >
+                    <div className="gs-stack">
+                      {(serverDashboard.overdue_milestones || []).map((m) => (
+                        <Link
+                          key={`od-${m.id}`}
+                          to={`/case/${m.case_id}/route`}
+                          className="gs-banner gs-banner-danger"
+                          style={{ textDecoration: 'none' }}
+                        >
+                          <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+                          <div>
+                            <div style={{ fontWeight: 700 }}>
+                              Overdue: {m.milestone_title || m.stage_name}
+                            </div>
+                            <div className="gs-text-xs">
+                              {m.case_reference || `Case #${m.case_id}`} · Due {formatDate(m.due_date)}
+                            </div>
+                          </div>
+                        </Link>
+                      ))}
+                      {(serverDashboard.upcoming_milestones || []).slice(0, 4).map((m) => (
+                        <Link
+                          key={`up-${m.id}`}
+                          to={`/case/${m.case_id}/route`}
+                          className="gs-banner gs-banner-info"
+                          style={{ textDecoration: 'none' }}
+                        >
+                          <Clock size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+                          <div>
+                            <div style={{ fontWeight: 700 }}>
+                              {m.milestone_title || m.stage_name}
+                            </div>
+                            <div className="gs-text-xs">
+                              {m.case_reference || `Case #${m.case_id}`} · Due {formatDate(m.due_date)}
+                            </div>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  </Card>
+                )}
 
                 <Card title="Recent Case Activity">
                   {recentActivity.length === 0 ? (

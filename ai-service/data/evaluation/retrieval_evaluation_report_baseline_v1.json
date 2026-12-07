@@ -1,0 +1,1068 @@
+{
+  "benchmark_questions": 20,
+  "database_documents": 374,
+  "model": "BAAI/bge-small-en-v1.5",
+  "collection": "grahak_ai_legal_knowledge",
+  "metrics": {
+    "dense": {
+      "recall_at_5": 0.5667,
+      "precision_at_5": 0.26,
+      "mrr_at_10": 0.7043,
+      "ndcg_at_10": 0.6078
+    },
+    "bm25": {
+      "recall_at_5": 0.4583,
+      "precision_at_5": 0.2,
+      "mrr_at_10": 0.4787,
+      "ndcg_at_10": 0.4606
+    },
+    "hybrid": {
+      "recall_at_5": 0.6083,
+      "precision_at_5": 0.26,
+      "mrr_at_10": 0.6975,
+      "ndcg_at_10": 0.6266
+    }
+  },
+  "per_question_results": [
+    {
+      "id": "Q01",
+      "query": "Who qualifies as a consumer under Indian consumer protection law?",
+      "category": "consumer_definition",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr_at_10": 0.1111111111111111,
+            "ndcg_at_10": 0.3010299956639812
+          },
+          "top_5": [
+            "CPA2019-S002-U013",
+            "CPA2019-S035-U144",
+            "CPA2019-S001-U001",
+            "CPA2019-S018-U104",
+            "CPA2019-S056-U218"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr_at_10": 0.0,
+            "ndcg_at_10": 0.0
+          },
+          "top_5": [
+            "CPA2019-S002-U009",
+            "CPA2019-S001-U001",
+            "CPA2019-S107-U368",
+            "CPA2019-S013-U094",
+            "CPA2019-S007-U081"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr_at_10": 0.0,
+            "ndcg_at_10": 0.0
+          },
+          "top_5": [
+            "CPA2019-S001-U001",
+            "CPA2019-S035-U144",
+            "CPA2019-S056-U218",
+            "CPA2019-S002-U010",
+            "CPA2019-S018-U105"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q02",
+      "query": "Can someone who buys a product for personal use file a consumer complaint?",
+      "category": "consumer_definition",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr_at_10": 0.1,
+            "ndcg_at_10": 0.22753870859891123
+          },
+          "top_5": [
+            "CPA2019-S083-U274",
+            "CPA2019-S002-U013",
+            "CPA2019-S035-U144",
+            "CPA2019-S017-U103",
+            "CPA2019-S016-U102"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 0.5,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.7871546029909718
+          },
+          "top_5": [
+            "CPA2019-S002-U012",
+            "CPA2019-S002-U042",
+            "CPA2019-S087-U280",
+            "CPA2019-S002-U043",
+            "CPA2019-S002-U027"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 0.5,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.7871546029909718
+          },
+          "top_5": [
+            "CPA2019-S002-U012",
+            "CPA2019-S002-U042",
+            "CPA2019-S002-U013",
+            "CPA2019-S002-U040",
+            "CPA2019-S083-U274"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q03",
+      "query": "Who is legally allowed to file a consumer complaint?",
+      "category": "complainant",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 0.5,
+            "ndcg_at_10": 0.5173583649036767
+          },
+          "top_5": [
+            "CPA2019-S002-U013",
+            "CPA2019-S035-U144",
+            "CPA2019-S017-U103",
+            "CPA2019-S016-U102",
+            "CPA2019-S002-U010"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 0.5,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 0.5,
+            "ndcg_at_10": 0.2128453970090281
+          },
+          "top_5": [
+            "CPA2019-S038-U169",
+            "CPA2019-S035-U144",
+            "CPA2019-S024-U124",
+            "CPA2019-S002-U051",
+            "CPA2019-S038-U154"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 0.5,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.5648906813093276
+          },
+          "top_5": [
+            "CPA2019-S035-U144",
+            "CPA2019-S002-U013",
+            "CPA2019-S038-U169",
+            "CPA2019-S017-U103",
+            "CPA2019-S018-U105"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q04",
+      "query": "An online seller delivered a defective product and refuses to refund my money. What provision covers this?",
+      "category": "refund_and_unfair_trade_practice",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 0.6666666666666666,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.688482449852666
+          },
+          "top_5": [
+            "CPA2019-S002-U070",
+            "CPA2019-S002-U015",
+            "CPA2019-S002-U061",
+            "CPA2019-S083-U274",
+            "CPA2019-S085-U277"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 0.3333333333333333,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 0.2,
+            "ndcg_at_10": 0.2096518341480139
+          },
+          "top_5": [
+            "CPA2019-S002-U022",
+            "CPA2019-S082-U273",
+            "CPA2019-S002-U039",
+            "CPA2019-S083-U274",
+            "CPA2019-S002-U070"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 0.3333333333333333,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.6118596310032418
+          },
+          "top_5": [
+            "CPA2019-S002-U070",
+            "CPA2019-S083-U274",
+            "CPA2019-S082-U273",
+            "CPA2019-S002-U033",
+            "CPA2019-S002-U039"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q05",
+      "query": "What does defect mean under the Consumer Protection Act?",
+      "category": "defect_definition",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 1.0
+          },
+          "top_5": [
+            "CPA2019-S002-U015",
+            "CPA2019-S002-U016",
+            "CPA2019-S001-U001",
+            "CPA2019-S002-U013",
+            "CPA2019-S002-U051"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr_at_10": 0.0,
+            "ndcg_at_10": 0.0
+          },
+          "top_5": [
+            "CPA2019-S001-U001",
+            "CPA2019-S107-U368",
+            "CPA2019-S007-U081",
+            "CPA2019-S009-U086",
+            "CPA2019-S056-U218"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 0.25,
+            "ndcg_at_10": 0.43067655807339306
+          },
+          "top_5": [
+            "CPA2019-S001-U001",
+            "CPA2019-S084-U275",
+            "CPA2019-S018-U105",
+            "CPA2019-S002-U015",
+            "CPA2019-S002-U016"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q06",
+      "query": "A pressure cooker explodes because of a manufacturing defect and injures someone. Who can be held liable?",
+      "category": "product_liability",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 0.6666666666666666,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.8129131942200405
+          },
+          "top_5": [
+            "CPA2019-S084-U275",
+            "CPA2019-S086-U278",
+            "CPA2019-S083-U274",
+            "CPA2019-S087-U280",
+            "CPA2019-S085-U277"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 0.3333333333333333,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.541942129480027
+          },
+          "top_5": [
+            "CPA2019-S084-U275",
+            "CPA2019-S004-U074",
+            "CPA2019-S038-U155",
+            "CPA2019-S086-U278",
+            "CPA2019-S006-U079"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 0.6666666666666666,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.7515939636280409
+          },
+          "top_5": [
+            "CPA2019-S084-U275",
+            "CPA2019-S086-U278",
+            "CPA2019-S084-U276",
+            "CPA2019-S004-U074",
+            "CPA2019-S083-U274"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q07",
+      "query": "Against whom can a product liability action be brought?",
+      "category": "product_liability",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.6,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.9421945763140684
+          },
+          "top_5": [
+            "CPA2019-S083-U274",
+            "CPA2019-S087-U279",
+            "CPA2019-S086-U278",
+            "CPA2019-S084-U275",
+            "CPA2019-S002-U040"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 0.3333333333333333,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 0.5,
+            "ndcg_at_10": 0.6122420791701899
+          },
+          "top_5": [
+            "CPA2019-S087-U279",
+            "CPA2019-S083-U274",
+            "CPA2019-S084-U276",
+            "CPA2019-S039-U175",
+            "CPA2019-S002-U040"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 0.6666666666666666,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.900687101481823
+          },
+          "top_5": [
+            "CPA2019-S083-U274",
+            "CPA2019-S087-U279",
+            "CPA2019-S002-U040",
+            "CPA2019-S086-U278",
+            "CPA2019-S084-U276"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q08",
+      "query": "Can a product manufacturer be liable even if it was not negligent when making an express warranty?",
+      "category": "manufacturer_liability",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.95583058934618
+          },
+          "top_5": [
+            "CPA2019-S084-U276",
+            "CPA2019-S086-U278",
+            "CPA2019-S084-U275",
+            "CPA2019-S085-U277",
+            "CPA2019-S087-U281"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.95583058934618
+          },
+          "top_5": [
+            "CPA2019-S084-U276",
+            "CPA2019-S086-U278",
+            "CPA2019-S084-U275",
+            "CPA2019-S087-U280",
+            "CPA2019-S085-U277"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.95583058934618
+          },
+          "top_5": [
+            "CPA2019-S084-U276",
+            "CPA2019-S086-U278",
+            "CPA2019-S084-U275",
+            "CPA2019-S085-U277",
+            "CPA2019-S087-U280"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q09",
+      "query": "When can a seller who did not manufacture a product be held liable for harm caused by it?",
+      "category": "seller_liability",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 0.5,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.8935773014954859
+          },
+          "top_5": [
+            "CPA2019-S086-U278",
+            "CPA2019-S087-U279",
+            "CPA2019-S084-U276",
+            "CPA2019-S087-U280",
+            "CPA2019-S084-U275"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.95583058934618
+          },
+          "top_5": [
+            "CPA2019-S086-U278",
+            "CPA2019-S085-U277",
+            "CPA2019-S083-U274",
+            "CPA2019-S082-U273",
+            "CPA2019-S002-U039"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.95583058934618
+          },
+          "top_5": [
+            "CPA2019-S086-U278",
+            "CPA2019-S087-U279",
+            "CPA2019-S083-U274",
+            "CPA2019-S085-U277",
+            "CPA2019-S002-U039"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q10",
+      "query": "Can I bring a product liability case if I misused or modified the product before it caused harm?",
+      "category": "product_liability_exceptions",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 0.6666666666666666,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.7852134991855584
+          },
+          "top_5": [
+            "CPA2019-S087-U279",
+            "CPA2019-S084-U275",
+            "CPA2019-S083-U274",
+            "CPA2019-S086-U278",
+            "CPA2019-S087-U280"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 0.3333333333333333,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.7569858564045292
+          },
+          "top_5": [
+            "CPA2019-S087-U279",
+            "CPA2019-S002-U040",
+            "CPA2019-S083-U274",
+            "CPA2019-S086-U278",
+            "CPA2019-S002-U039"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 0.3333333333333333,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.7646065393046344
+          },
+          "top_5": [
+            "CPA2019-S087-U279",
+            "CPA2019-S083-U274",
+            "CPA2019-S086-U278",
+            "CPA2019-S084-U275",
+            "CPA2019-S002-U040"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q11",
+      "query": "How do I file a consumer complaint before a District Commission?",
+      "category": "complaint_filing",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr_at_10": 0.125,
+            "ndcg_at_10": 0.24831962984386616
+          },
+          "top_5": [
+            "CPA2019-S038-U152",
+            "CPA2019-S017-U103",
+            "CPA2019-S016-U102",
+            "CPA2019-S028-U132",
+            "CPA2019-S081-U270"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr_at_10": 0.0,
+            "ndcg_at_10": 0.0
+          },
+          "top_5": [
+            "CPA2019-S062-U229",
+            "CPA2019-S018-U105",
+            "CPA2019-S002-U040",
+            "CPA2019-S048-U203",
+            "CPA2019-S039-U170"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr_at_10": 0.16666666666666666,
+            "ndcg_at_10": 0.280390126950546
+          },
+          "top_5": [
+            "CPA2019-S038-U152",
+            "CPA2019-S039-U170",
+            "CPA2019-S002-U040",
+            "CPA2019-S038-U151",
+            "CPA2019-S038-U160"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q12",
+      "query": "Where can consumers report unfair trade practices that affect consumers as a group?",
+      "category": "consumer_authorities",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.7309292742059024
+          },
+          "top_5": [
+            "CPA2019-S002-U052",
+            "CPA2019-S035-U144",
+            "CPA2019-S017-U103",
+            "CPA2019-S002-U051",
+            "CPA2019-S010-U087"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr_at_10": 0.16666666666666666,
+            "ndcg_at_10": 0.3819431898327982
+          },
+          "top_5": [
+            "CPA2019-S018-U104",
+            "CPA2019-S010-U087",
+            "CPA2019-S094-U292",
+            "CPA2019-S016-U102",
+            "CPA2019-S018-U105"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 0.5,
+            "ndcg_at_10": 0.6653152460429406
+          },
+          "top_5": [
+            "CPA2019-S010-U087",
+            "CPA2019-S017-U103",
+            "CPA2019-S002-U052",
+            "CPA2019-S018-U104",
+            "CPA2019-S094-U292"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q13",
+      "query": "What happens after a District Commission admits a complaint about defective goods?",
+      "category": "complaint_procedure",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 0.3333333333333333,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 0.5,
+            "ndcg_at_10": 0.34192741420282435
+          },
+          "top_5": [
+            "CPA2019-S039-U170",
+            "CPA2019-S038-U152",
+            "CPA2019-S038-U151",
+            "CPA2019-S038-U160",
+            "CPA2019-S016-U102"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 0.3333333333333333,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 0.3333333333333333,
+            "ndcg_at_10": 0.2709710647400135
+          },
+          "top_5": [
+            "CPA2019-S039-U170",
+            "CPA2019-S002-U070",
+            "CPA2019-S038-U152",
+            "CPA2019-S069-U240",
+            "CPA2019-S038-U163"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 0.3333333333333333,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 0.5,
+            "ndcg_at_10": 0.34192741420282435
+          },
+          "top_5": [
+            "CPA2019-S039-U170",
+            "CPA2019-S038-U152",
+            "CPA2019-S038-U151",
+            "CPA2019-S069-U240",
+            "CPA2019-S038-U160"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q14",
+      "query": "What happens when a defect in goods needs laboratory testing to establish it?",
+      "category": "laboratory_testing",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 0.6666666666666666,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 0.5,
+            "ndcg_at_10": 0.6403413378864304
+          },
+          "top_5": [
+            "CPA2019-S039-U171",
+            "CPA2019-S038-U155",
+            "CPA2019-S002-U015",
+            "CPA2019-S038-U156",
+            "CPA2019-S039-U176"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.6,
+            "mrr_at_10": 0.5,
+            "ndcg_at_10": 0.6609482977673544
+          },
+          "top_5": [
+            "CPA2019-S039-U171",
+            "CPA2019-S038-U155",
+            "CPA2019-S002-U007",
+            "CPA2019-S038-U156",
+            "CPA2019-S038-U157"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.6,
+            "mrr_at_10": 0.5,
+            "ndcg_at_10": 0.6809593189246838
+          },
+          "top_5": [
+            "CPA2019-S039-U171",
+            "CPA2019-S038-U155",
+            "CPA2019-S038-U156",
+            "CPA2019-S002-U007",
+            "CPA2019-S038-U157"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q15",
+      "query": "What procedure does the District Commission follow when a consumer complaint concerns deficient services?",
+      "category": "service_complaint_procedure",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 0.5,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 0.25,
+            "ndcg_at_10": 0.42567971341673744
+          },
+          "top_5": [
+            "CPA2019-S039-U170",
+            "CPA2019-S038-U152",
+            "CPA2019-S028-U132",
+            "CPA2019-S038-U151",
+            "CPA2019-S016-U102"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 0.5,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 0.3333333333333333,
+            "ndcg_at_10": 0.3935773014954859
+          },
+          "top_5": [
+            "CPA2019-S036-U148",
+            "CPA2019-S002-U070",
+            "CPA2019-S038-U160",
+            "CPA2019-S047-U199",
+            "CPA2019-S002-U012"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 0.5,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.888707665873224
+          },
+          "top_5": [
+            "CPA2019-S038-U160",
+            "CPA2019-S039-U170",
+            "CPA2019-S038-U152",
+            "CPA2019-S034-U141",
+            "CPA2019-S038-U154"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q16",
+      "query": "Are consumer complaints heard through affidavits and documents, or must the parties appear in person?",
+      "category": "hearing_procedure",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 1.0
+          },
+          "top_5": [
+            "CPA2019-S038-U163",
+            "CPA2019-S002-U013",
+            "CPA2019-S035-U144",
+            "CPA2019-S016-U102",
+            "CPA2019-S017-U103"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 1.0
+          },
+          "top_5": [
+            "CPA2019-S038-U163",
+            "CPA2019-S020-U109",
+            "CPA2019-S070-U241",
+            "CPA2019-S047-U202",
+            "CPA2019-S002-U050"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 1.0
+          },
+          "top_5": [
+            "CPA2019-S038-U163",
+            "CPA2019-S018-U105",
+            "CPA2019-S002-U013",
+            "CPA2019-S020-U109",
+            "CPA2019-S035-U144"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q17",
+      "query": "How long should the District Commission take to decide a consumer complaint?",
+      "category": "disposal_timeline",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr_at_10": 0.0,
+            "ndcg_at_10": 0.0
+          },
+          "top_5": [
+            "CPA2019-S081-U270",
+            "CPA2019-S036-U147",
+            "CPA2019-S069-U239",
+            "CPA2019-S038-U160",
+            "CPA2019-S038-U152"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 0.25,
+            "ndcg_at_10": 0.43067655807339306
+          },
+          "top_5": [
+            "CPA2019-S038-U160",
+            "CPA2019-S038-U154",
+            "CPA2019-S036-U148",
+            "CPA2019-S038-U164",
+            "CPA2019-S038-U152"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 1.0,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 0.2,
+            "ndcg_at_10": 0.38685280723454163
+          },
+          "top_5": [
+            "CPA2019-S038-U160",
+            "CPA2019-S038-U152",
+            "CPA2019-S036-U147",
+            "CPA2019-S038-U154",
+            "CPA2019-S038-U164"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q18",
+      "query": "Can the consumer commission order a seller to refund the price or replace defective goods?",
+      "category": "consumer_remedies",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 0.6666666666666666,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.46566268363372043
+          },
+          "top_5": [
+            "CPA2019-S039-U170",
+            "CPA2019-S021-U110",
+            "CPA2019-S020-U109",
+            "CPA2019-S039-U173",
+            "CPA2019-S086-U278"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 0.0,
+            "precision_at_5": 0.0,
+            "mrr_at_10": 0.125,
+            "ndcg_at_10": 0.3341045439889134
+          },
+          "top_5": [
+            "CPA2019-S002-U070",
+            "CPA2019-S002-U062",
+            "CPA2019-S002-U039",
+            "CPA2019-S002-U064",
+            "CPA2019-S002-U046"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 0.3333333333333333,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 0.3333333333333333,
+            "ndcg_at_10": 0.5118522733646406
+          },
+          "top_5": [
+            "CPA2019-S002-U070",
+            "CPA2019-S002-U062",
+            "CPA2019-S039-U173",
+            "CPA2019-S002-U011",
+            "CPA2019-S020-U109"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q19",
+      "query": "Can a consumer receive compensation for injury or loss caused by a seller's negligence or a defective product?",
+      "category": "compensation",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 0.3333333333333333,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.40322461973570944
+          },
+          "top_5": [
+            "CPA2019-S083-U274",
+            "CPA2019-S082-U273",
+            "CPA2019-S002-U039",
+            "CPA2019-S086-U278",
+            "CPA2019-S084-U275"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 0.6666666666666666,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 0.3333333333333333,
+            "ndcg_at_10": 0.3710003951683377
+          },
+          "top_5": [
+            "CPA2019-S082-U273",
+            "CPA2019-S002-U039",
+            "CPA2019-S039-U174",
+            "CPA2019-S083-U274",
+            "CPA2019-S002-U027"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 0.6666666666666666,
+            "precision_at_5": 0.4,
+            "mrr_at_10": 0.5,
+            "ndcg_at_10": 0.3799420913720622
+          },
+          "top_5": [
+            "CPA2019-S082-U273",
+            "CPA2019-S083-U274",
+            "CPA2019-S002-U039",
+            "CPA2019-S039-U174",
+            "CPA2019-S086-U278"
+          ]
+        }
+      }
+    },
+    {
+      "id": "Q20",
+      "query": "What practices count as unfair trade practices, such as false product claims or refusing refunds?",
+      "category": "unfair_trade_practice",
+      "results": {
+        "dense": {
+          "metrics": {
+            "recall_at_5": 0.3333333333333333,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.7763672830184426
+          },
+          "top_5": [
+            "CPA2019-S002-U052",
+            "CPA2019-S002-U011",
+            "CPA2019-S002-U051",
+            "CPA2019-S039-U177",
+            "CPA2019-S039-U170"
+          ]
+        },
+        "bm25": {
+          "metrics": {
+            "recall_at_5": 0.3333333333333333,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 0.3333333333333333,
+            "ndcg_at_10": 0.33677195911498925
+          },
+          "top_5": [
+            "CPA2019-S018-U104",
+            "CPA2019-S039-U170",
+            "CPA2019-S002-U052",
+            "CPA2019-S017-U103",
+            "CPA2019-S101-U338"
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "recall_at_5": 0.3333333333333333,
+            "precision_at_5": 0.2,
+            "mrr_at_10": 1.0,
+            "ndcg_at_10": 0.6735439182299785
+          },
+          "top_5": [
+            "CPA2019-S002-U052",
+            "CPA2019-S039-U170",
+            "CPA2019-S017-U103",
+            "CPA2019-S101-U338",
+            "CPA2019-S039-U177"
+          ]
+        }
+      }
+    }
+  ]
+}

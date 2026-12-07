@@ -1,65 +1,81 @@
-import { generateId, readJson, writeJson } from './storageHelper';
+import { api, extractApiError } from '../../services/api';
 
-const TASKS_KEY = 'gs_tasks_v1';
-
-function getAllRaw() {
-  const list = readJson(TASKS_KEY, []);
-  return Array.isArray(list) ? list : [];
-}
-
-function saveAllRaw(tasks) {
-  writeJson(TASKS_KEY, tasks);
+function mapBackendTask(raw) {
+  return {
+    id: String(raw.id),
+    caseId: String(raw.case_id),
+    title: raw.title,
+    dueDate: raw.due_date || '',
+    notes: raw.notes || '',
+    completed: Boolean(raw.completed),
+    createdAt: raw.created_at,
+  };
 }
 
 export const taskRepository = {
   async listAllTasks() {
-    const tasks = getAllRaw();
-    return tasks.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    try {
+      const { data } = await api.get('/tasks');
+      const rows = Array.isArray(data?.data) ? data.data : [];
+      return rows.map(mapBackendTask);
+    } catch (err) {
+      throw new Error(extractApiError(err, 'Unable to load follow-up tasks.'));
+    }
   },
 
   async listByCase(caseId) {
-    return getAllRaw()
-      .filter((t) => t.caseId === caseId)
-      .sort((a, b) => Number(a.completed) - Number(b.completed));
+    try {
+      const { data } = await api.get(`/cases/${caseId}/tasks`);
+      const rows = Array.isArray(data?.data) ? data.data : [];
+      return rows.map(mapBackendTask);
+    } catch (err) {
+      throw new Error(extractApiError(err, 'Unable to load case tasks.'));
+    }
   },
 
   async addTask(caseId, payload) {
-    const task = {
-      id: generateId('task'),
-      caseId,
-      title: payload.title,
-      dueDate: payload.dueDate || '',
-      notes: payload.notes || '',
-      completed: false,
-      createdAt: new Date().toISOString(),
-    };
-    const tasks = getAllRaw();
-    saveAllRaw([task, ...tasks]);
-    return task;
+    try {
+      const { data } = await api.post(`/cases/${caseId}/tasks`, {
+        title: payload.title,
+        due_date: payload.dueDate || null,
+        notes: payload.notes || null,
+      });
+      return mapBackendTask(data?.data);
+    } catch (err) {
+      throw new Error(extractApiError(err, 'Could not save task.'));
+    }
   },
 
   async updateTask(taskId, patch) {
-    const tasks = getAllRaw();
-    const idx = tasks.findIndex((t) => t.id === taskId);
-    if (idx === -1) throw new Error('Task not found.');
-    tasks[idx] = { ...tasks[idx], ...patch };
-    saveAllRaw(tasks);
-    return tasks[idx];
+    try {
+      const body = {};
+      if (patch.title !== undefined) body.title = patch.title;
+      if (patch.dueDate !== undefined) body.due_date = patch.dueDate || null;
+      if (patch.notes !== undefined) body.notes = patch.notes;
+      if (patch.completed !== undefined) body.completed = Boolean(patch.completed);
+
+      const { data } = await api.patch(`/tasks/${taskId}`, body);
+      return mapBackendTask(data?.data);
+    } catch (err) {
+      throw new Error(extractApiError(err, 'Could not update task.'));
+    }
   },
 
   async deleteTask(taskId) {
-    const next = getAllRaw().filter((t) => t.id !== taskId);
-    saveAllRaw(next);
-    return true;
+    try {
+      await api.delete(`/tasks/${taskId}`);
+      return true;
+    } catch (err) {
+      throw new Error(extractApiError(err, 'Could not delete task.'));
+    }
   },
 
-  async deleteByCase(caseId) {
-    const next = getAllRaw().filter((t) => t.caseId !== caseId);
-    saveAllRaw(next);
+  async deleteByCase() {
+    // Cascade handled on backend when deleting a case
     return true;
   },
 
   clearAll() {
-    localStorage.removeItem(TASKS_KEY);
+    // No-op
   },
 };

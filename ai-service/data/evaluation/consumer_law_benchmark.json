@@ -1,0 +1,334 @@
+[
+  {
+    "id": "Q01",
+    "query": "Who qualifies as a consumer under Indian consumer protection law?",
+    "category": "consumer_definition",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S002-U012",
+        "relevance": 3
+      }
+    ],
+    "rationale": "Section 2(7) defines a consumer."
+  },
+  {
+    "id": "Q02",
+    "query": "Can someone who buys a product for personal use file a consumer complaint?",
+    "category": "consumer_definition",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S002-U012",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S002-U010",
+        "relevance": 2
+      }
+    ],
+    "rationale": "Section 2(7) defines consumers and Section 2(5) identifies who may be a complainant."
+  },
+  {
+    "id": "Q03",
+    "query": "Who is legally allowed to file a consumer complaint?",
+    "category": "complainant",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S002-U010",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S035-U144",
+        "relevance": 2
+      }
+    ],
+    "rationale": "Section 2(5) defines complainant and Section 35 describes who may file a complaint."
+  },
+  {
+    "id": "Q04",
+    "query": "An online seller delivered a defective product and refuses to refund my money. What provision covers this?",
+    "category": "refund_and_unfair_trade_practice",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S002-U070",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S039-U173",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S002-U015",
+        "relevance": 2
+      }
+    ],
+    "rationale": "Section 2(47)(viii) addresses refusal to take back defective goods and refund consideration; Section 39(1)(c) provides for return of price; Section 2(10) defines defect."
+  },
+  {
+    "id": "Q05",
+    "query": "What does defect mean under the Consumer Protection Act?",
+    "category": "defect_definition",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S002-U015",
+        "relevance": 3
+      }
+    ],
+    "rationale": "Section 2(10) defines defect."
+  },
+  {
+    "id": "Q06",
+    "query": "A pressure cooker explodes because of a manufacturing defect and injures someone. Who can be held liable?",
+    "category": "product_liability",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S084-U275",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S083-U274",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S002-U028",
+        "relevance": 2
+      }
+    ],
+    "rationale": "Sections 83 and 84 cover product liability actions and manufacturer liability; Section 2(23) defines injury."
+  },
+  {
+    "id": "Q07",
+    "query": "Against whom can a product liability action be brought?",
+    "category": "product_liability",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S083-U274",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S086-U278",
+        "relevance": 2
+      },
+      {
+        "chunk_id": "CPA2019-S084-U275",
+        "relevance": 2
+      }
+    ],
+    "rationale": "Section 83 identifies the parties against whom a product liability action may be brought; Sections 84 and 86 address manufacturer and seller liability."
+  },
+  {
+    "id": "Q08",
+    "query": "Can a product manufacturer be liable even if it was not negligent when making an express warranty?",
+    "category": "manufacturer_liability",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S084-U276",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S084-U275",
+        "relevance": 2
+      }
+    ],
+    "rationale": "Section 84(2) expressly addresses liability despite proof of no negligence or fraud in making an express warranty."
+  },
+  {
+    "id": "Q09",
+    "query": "When can a seller who did not manufacture a product be held liable for harm caused by it?",
+    "category": "seller_liability",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S086-U278",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S083-U274",
+        "relevance": 2
+      }
+    ],
+    "rationale": "Section 86 sets out circumstances in which a product seller who is not the manufacturer may be liable."
+  },
+  {
+    "id": "Q10",
+    "query": "Can a product seller be held liable if the product was misused, altered or modified at the time of harm?",
+    "category": "product_liability_exceptions",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S087-U279",
+        "relevance": 3
+      }
+    ],
+    "rationale": "Section 87(1) addresses when a product liability action cannot be brought against a product seller because the product was misused, altered or modified at the time of harm."
+  },
+  {
+    "id": "Q11",
+    "query": "Who may file a complaint before the District Commission, and what fee requirement applies?",
+    "category": "complaint_filing",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S035-U144",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S035-U145",
+        "relevance": 2
+      }
+    ],
+    "rationale": "Section 35(1) specifies who may file a complaint before the District Commission, while Section 35(2) addresses the prescribed complaint fee."
+  },
+  {
+    "id": "Q12",
+    "query": "Where can consumers report unfair trade practices that affect consumers as a group?",
+    "category": "consumer_authorities",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S017-U103",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S002-U052",
+        "relevance": 2
+      }
+    ],
+    "rationale": "Section 17 identifies authorities to which certain complaints affecting consumers as a class may be forwarded; Section 2(47) defines unfair trade practice."
+  },
+  {
+    "id": "Q13",
+    "query": "What happens after a District Commission admits a complaint about defective goods?",
+    "category": "complaint_procedure",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S038-U152",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S038-U153",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S038-U154",
+        "relevance": 2
+      }
+    ],
+    "rationale": "Section 38(2) describes the procedure for complaints relating to goods, including sending the complaint to the opposite party."
+  },
+  {
+    "id": "Q14",
+    "query": "What happens when a defect in goods needs laboratory testing to establish it?",
+    "category": "laboratory_testing",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S038-U155",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S038-U156",
+        "relevance": 2
+      },
+      {
+        "chunk_id": "CPA2019-S038-U157",
+        "relevance": 2
+      }
+    ],
+    "rationale": "Section 38(2)(c) to (e) addresses sampling, laboratory analysis and handling the test report."
+  },
+  {
+    "id": "Q15",
+    "query": "What procedure does the District Commission follow when a consumer complaint concerns deficient services?",
+    "category": "service_complaint_procedure",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S038-U160",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S038-U151",
+        "relevance": 2
+      }
+    ],
+    "rationale": "Section 38(3) addresses complaints relating to services and certain goods where the procedure under subsection (2) cannot be followed."
+  },
+  {
+    "id": "Q16",
+    "query": "Are consumer complaints heard through affidavits and documents, or must the parties appear in person?",
+    "category": "hearing_procedure",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S038-U163",
+        "relevance": 3
+      }
+    ],
+    "rationale": "Section 38(6) addresses affidavit and documentary evidence and the possibility of personal or video-conference hearings."
+  },
+  {
+    "id": "Q17",
+    "query": "How long should the District Commission take to decide a consumer complaint?",
+    "category": "disposal_timeline",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S038-U164",
+        "relevance": 3
+      }
+    ],
+    "rationale": "Section 38(7) sets the endeavour periods for disposal, including different periods for cases requiring testing."
+  },
+  {
+    "id": "Q18",
+    "query": "Can the consumer commission order a seller to refund the price or replace defective goods?",
+    "category": "consumer_remedies",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S039-U172",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S039-U173",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S039-U170",
+        "relevance": 2
+      }
+    ],
+    "rationale": "Section 39(1) provides remedies including replacement and return of the price or charges."
+  },
+  {
+    "id": "Q19",
+    "query": "Can a consumer receive compensation for injury or loss caused by a seller's negligence or a defective product?",
+    "category": "compensation",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S039-U174",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S039-U175",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S083-U274",
+        "relevance": 2
+      }
+    ],
+    "rationale": "Section 39(1)(d) addresses compensation for loss or injury due to negligence; Section 39(1)(e) addresses product liability compensation."
+  },
+  {
+    "id": "Q20",
+    "query": "What practices count as unfair trade practices, such as false product claims or refusing refunds?",
+    "category": "unfair_trade_practice",
+    "relevant_chunks": [
+      {
+        "chunk_id": "CPA2019-S002-U052",
+        "relevance": 3
+      },
+      {
+        "chunk_id": "CPA2019-S002-U054",
+        "relevance": 2
+      },
+      {
+        "chunk_id": "CPA2019-S002-U070",
+        "relevance": 2
+      }
+    ],
+    "rationale": "Section 2(47) defines unfair trade practice and includes false representations and refusal to refund in specified circumstances."
+  }
+]

@@ -6,9 +6,17 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "backend": "npm.cmd --prefix backend start",
+    "backend:setup": "node backend/database/setup-all.js",
+    "backend:test": "node backend/tests/test-final-regression.js",
+    "test": "node backend/tests/test-final-regression.js",
+    "test:e2e": "node backend/tests/test-e2e-master.js",
+    "test:browser": "node tests/e2e/browser-verify.mjs",
+    "ai": "python -m uvicorn main:app --app-dir ai-service --host 0.0.0.0 --port 8000"
   },
   "dependencies": {
+    "axios": "^1.22.0",
     "lucide-react": "^0.469.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -18,6 +26,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
+    "playwright": "^1.65.2",
     "vite": "^6.0.5"
   }
 }

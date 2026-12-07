@@ -8,8 +8,11 @@ import {
   FileEdit,
   FileSearch,
   Files,
+  FlaskConical,
+  ListChecks,
   Route as RouteIcon,
   Scale,
+  ShieldCheck,
   Upload,
 } from 'lucide-react';
 import { CaseWorkspaceLayout } from '../components/case/CaseWorkspaceLayout';
@@ -60,7 +63,7 @@ export function CaseOverviewPage() {
       to: `/case/${id}/analysis`,
       icon: BrainCircuit,
       title: 'AI Case Analysis',
-      desc: 'Future AI findings workspace (waiting for AI integration).',
+      desc: 'CPA 2019 statutory mapping, 4-pillar evidence & readiness assessment.',
     },
     {
       to: `/assistant?caseId=${id}`,
@@ -78,19 +81,37 @@ export function CaseOverviewPage() {
       to: `/case/${id}/loss`,
       icon: Calculator,
       title: 'Financial Loss Calculator',
-      desc: 'Calculate documented monetary loss in INR.',
+      desc: 'Calculate documented monetary loss and simple interest in INR.',
     },
     {
       to: `/case/${id}/draft`,
       icon: FileEdit,
       title: 'Complaint Draft Editor',
-      desc: 'Manually edit, preview, copy, and print your complaint.',
+      desc: 'AI-assisted drafting, preview, copy, and print for filing.',
     },
     {
       to: `/case/${id}/track`,
       icon: CheckSquare,
       title: 'Case Tracking',
       desc: 'Track milestones, reference numbers, and follow-up tasks.',
+    },
+    {
+      to: `/case/${id}/action-plan`,
+      icon: ListChecks,
+      title: 'Action Plan',
+      desc: 'Follow prioritized resolution steps with checklists and progress tracking.',
+    },
+    {
+      to: `/case/${id}/simulator`,
+      icon: FlaskConical,
+      title: 'What-if Simulator',
+      desc: 'Test how adding evidence or notice dates affects readiness.',
+    },
+    {
+      to: `/case/${id}/preparation`,
+      icon: ShieldCheck,
+      title: 'Commission Preparation',
+      desc: 'Readiness checklist, document bundle, and e-Daakhil prep pack.',
     },
   ];
 
@@ -166,7 +187,7 @@ export function CaseOverviewPage() {
                     id="case-status-select"
                     className="gs-select"
                     style={{ width: 'auto', padding: '5px 10px', fontSize: '0.85rem' }}
-                    value={caseData.status || 'Open'}
+                    value={caseData.status || 'PENDING'}
                     onChange={handleStatusChange}
                   >
                     {CASE_STATUSES.map((st) => (

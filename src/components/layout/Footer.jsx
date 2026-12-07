@@ -7,8 +7,8 @@ export function Footer() {
       <div className="gs-container">
         <div className="gs-footer-grid">
           <div>
-            <BrandLogo to="/" showIcon={false} showTagline darkSurface />
-            <p className="gs-text-sm" style={{ marginTop: 12, color: '#bfd3ea', maxWidth: 380 }}>
+            <BrandLogo to="/" size={44} showTagline darkSurface />
+            <p className="gs-text-sm" style={{ marginTop: 14, color: '#bfd3ea', maxWidth: 380 }}>
               A consumer rights and complaint preparation platform designed to help Indian
               consumers organize supporting proof and prepare structured grievances.
             </p>
@@ -22,6 +22,9 @@ export function Footer() {
               </li>
               <li>
                 <Link to="/capabilities">Capabilities</Link>
+              </li>
+              <li>
+                <Link to="/grievance-platforms">NCH &amp; e-Jagriti</Link>
               </li>
               <li>
                 <Link to="/disputes">Dispute Coverage</Link>

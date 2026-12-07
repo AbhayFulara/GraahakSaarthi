@@ -1,23 +1,109 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { HardDrive, Save, ShieldCheck, Trash2 } from 'lucide-react';
+import { Download, HardDrive, KeyRound, Save, ShieldCheck, Trash2, User } from 'lucide-react';
 import { AppLayout } from '../components/layout/AppLayout';
-import { Button, Card, ConfirmDialog, Select, Spinner } from '../components/common';
+import { Button, Card, ConfirmDialog, Input, Select, Spinner } from '../components/common';
+import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useSettings } from '../hooks/useSettings';
+import { authService } from '../services/authService';
 import { INDIAN_STATES } from '../utils/constants';
 
 export function SettingsPage() {
   const { theme, setTheme } = useTheme();
+  const { user, logout, updateUserLocal } = useAuth();
   const { settings, storageSummary, loading, updateSettings, clearAllData } = useSettings();
 
   const [form, setForm] = useState({
     defaultState: '',
     confirmBeforeDelete: true,
   });
+  const [profileForm, setProfileForm] = useState({
+    full_name: user?.full_name || '',
+    phone_number: user?.phone_number || '',
+  });
+  const [pwForm, setPwForm] = useState({ current_password: '', new_password: '' });
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingPw, setSavingPw] = useState(false);
+  const [exportingData, setExportingData] = useState(false);
+  const [deleteAccOpen, setDeleteAccOpen] = useState(false);
+  const [deletingAcc, setDeletingAcc] = useState(false);
   const [saving, setSaving] = useState(false);
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const [clearing, setClearing] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setProfileForm({
+        full_name: user.full_name || '',
+        phone_number: user.phone_number || '',
+      });
+    }
+  }, [user]);
+
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    setSavingProfile(true);
+    try {
+      const updated = await authService.updateProfile(profileForm);
+      updateUserLocal(updated);
+      toast.success('Account profile updated in MySQL.');
+    } catch (err) {
+      toast.error(err.message || 'Could not update profile.');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    setSavingPw(true);
+    try {
+      await authService.changePassword(pwForm);
+      toast.success('Password updated and sessions revoked. Please sign in again.');
+      setPwForm({ current_password: '', new_password: '' });
+      logout();
+    } catch (err) {
+      toast.error(err.message || 'Could not update password.');
+    } finally {
+      setSavingPw(false);
+    }
+  };
+
+  const handleExportPersonalData = async () => {
+    setExportingData(true);
+    try {
+      const payload = await authService.exportPersonalData();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `graahaksaarthi-personal-export-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast.success('Personal data JSON exported.');
+    } catch (err) {
+      toast.error(err.message || 'Export failed.');
+    } finally {
+      setExportingData(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeletingAcc(true);
+    try {
+      await authService.deleteAccount();
+      toast.success('Account and personal records permanently deleted.');
+      logout();
+    } catch (err) {
+      toast.error(err.message || 'Could not delete account.');
+    } finally {
+      setDeletingAcc(false);
+      setDeleteAccOpen(false);
+    }
+  };
 
   useEffect(() => {
     if (!loading) {
@@ -36,7 +122,7 @@ export function SettingsPage() {
         defaultState: form.defaultState,
         confirmBeforeDelete: form.confirmBeforeDelete,
       });
-      toast.success('Preferences saved locally in your browser.');
+      toast.success('Preferences updated.');
     } catch (err) {
       toast.error(err.message || 'Could not save preferences.');
     } finally {
@@ -48,7 +134,7 @@ export function SettingsPage() {
     setClearing(true);
     try {
       await clearAllData();
-      toast.success('All locally stored cases, documents, tasks, and preferences cleared.');
+      toast.success('Local preferences reset. Cases remain stored on the server.');
       setClearConfirmOpen(false);
     } catch (err) {
       toast.error(err.message || 'Could not clear local data.');
@@ -61,19 +147,19 @@ export function SettingsPage() {
     <AppLayout title="Settings">
       <div className="gs-stack-lg">
         <div>
-          <h1 className="gs-page-title">Preferences &amp; Local Data Settings</h1>
+          <h1 className="gs-page-title">Preferences &amp; Workspace Settings</h1>
           <p className="gs-page-subtitle">
-            Customize appearance and manage data stored locally in this browser.
+            Customize appearance, default state, and account workspace preferences.
           </p>
         </div>
 
         <div className="gs-banner gs-banner-info">
           <HardDrive size={18} style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
-            <strong>Browser-Only Persistence:</strong> This MVP operates without user accounts or
-            remote servers. All cases, timelines, loss calculations, drafts, tasks, and attached
-            documents are stored directly in your browser&apos;s <code>localStorage</code> and{' '}
-            <code>IndexedDB</code>.
+            <strong>Connected Account &amp; Server Persistence:</strong> Your cases, documents,
+            timeline events, loss snapshots, and tasks are persisted via the GraahakSaarthi backend
+            API &amp; MySQL database for your authenticated account. Theme and UI preferences stay in
+            your browser session.
           </div>
         </div>
 
@@ -124,8 +210,8 @@ export function SettingsPage() {
         )}
 
         <Card
-          title="Local Application Data Management"
-          subtitle="Summary of records currently saved in this browser"
+          title="Workspace Data Summary"
+          subtitle="Live summary of your authenticated account records and browser UI preferences"
         >
           <div className="gs-stack">
             <div className="gs-grid-3">
@@ -173,27 +259,111 @@ export function SettingsPage() {
             <div className="gs-row-between" style={{ paddingTop: 6 }}>
               <div className="gs-text-xs gs-muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <ShieldCheck size={15} color="var(--color-accent-green)" />
-                <span>Clearing data removes all browser-stored cases, drafts, and files.</span>
+                <span>Resetting clears local UI preferences; server-backed cases are unaffected.</span>
               </div>
               <Button
                 variant="danger"
                 icon={Trash2}
                 onClick={() => setClearConfirmOpen(true)}
               >
-                Clear Local Application Data
+                Reset UI Preferences
               </Button>
             </div>
           </div>
         </Card>
+
+        {user && (
+          <div className="gs-grid-2">
+            <Card title="Account Profile" subtitle={`Signed in as ${user.email}`}>
+              <form onSubmit={handleSaveProfile} className="gs-stack">
+                <Input
+                  label="Full Name"
+                  required
+                  value={profileForm.full_name}
+                  onChange={(e) => setProfileForm((p) => ({ ...p, full_name: e.target.value }))}
+                />
+                <Input
+                  label="Phone Number"
+                  value={profileForm.phone_number}
+                  onChange={(e) => setProfileForm((p) => ({ ...p, phone_number: e.target.value }))}
+                />
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <Button type="submit" variant="primary" icon={User} loading={savingProfile}>
+                    Update Profile
+                  </Button>
+                </div>
+              </form>
+            </Card>
+
+            <Card title="Security &amp; Password" subtitle="Revokes all active sessions upon change">
+              <form onSubmit={handleChangePassword} className="gs-stack">
+                <Input
+                  label="Current Password"
+                  type="password"
+                  required
+                  value={pwForm.current_password}
+                  onChange={(e) => setPwForm((p) => ({ ...p, current_password: e.target.value }))}
+                />
+                <Input
+                  label="New Password (min 8 chars)"
+                  type="password"
+                  required
+                  value={pwForm.new_password}
+                  onChange={(e) => setPwForm((p) => ({ ...p, new_password: e.target.value }))}
+                />
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <Button type="submit" variant="secondary" icon={KeyRound} loading={savingPw}>
+                    Change Password
+                  </Button>
+                </div>
+              </form>
+            </Card>
+          </div>
+        )}
+
+        {user && (
+          <Card
+            title="Personal Data Export &amp; Account Deletion"
+            subtitle="Download all your cases, tasks, and calculations as JSON, or permanently erase your account."
+          >
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'space-between' }}>
+              <Button
+                variant="secondary"
+                icon={Download}
+                loading={exportingData}
+                onClick={handleExportPersonalData}
+              >
+                Export My Personal Data (JSON)
+              </Button>
+              <Button
+                variant="danger"
+                icon={Trash2}
+                onClick={() => setDeleteAccOpen(true)}
+              >
+                Permanently Delete Account
+              </Button>
+            </div>
+          </Card>
+        )}
       </div>
+
+      <ConfirmDialog
+        isOpen={deleteAccOpen}
+        onClose={() => setDeleteAccOpen(false)}
+        onConfirm={handleDeleteAccount}
+        title="Permanently Delete Account"
+        message="This will permanently delete your GraahakSaarthi account and all associated cases, documents metadata, loss calculations, and tasks from MySQL. This cannot be undone."
+        confirmLabel="Delete My Account"
+        loading={deletingAcc}
+      />
 
       <ConfirmDialog
         isOpen={clearConfirmOpen}
         onClose={() => setClearConfirmOpen(false)}
         onConfirm={handleClearLocalData}
-        title="Clear All Local Application Data"
-        message="This will permanently erase all locally stored consumer cases, documents, timeline events, financial calculations, complaint drafts, and tasks from this browser. This action cannot be undone."
-        confirmLabel="Clear Everything"
+        title="Reset Local UI Preferences"
+        message="This will reset local theme and UI preferences in this browser. Your cases and documents stored on the server are not deleted."
+        confirmLabel="Reset Preferences"
         loading={clearing}
       />
     </AppLayout>

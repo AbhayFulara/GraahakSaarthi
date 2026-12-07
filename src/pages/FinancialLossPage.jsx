@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Calculator, Edit3, Info, Plus, Trash2 } from 'lucide-react';
+import { Calculator, Edit3, Info, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { CaseWorkspaceLayout } from '../components/case/CaseWorkspaceLayout';
 import {
   Badge,
@@ -17,8 +17,9 @@ import {
 } from '../components/common';
 import { useCaseDetails } from '../hooks/useCaseDetails';
 import { useDocuments } from '../hooks/useDocuments';
+import { intelligenceService } from '../services/intelligenceService';
 import { REQUESTED_REMEDIES } from '../utils/constants';
-import { formatCurrencyINR } from '../utils/formatters';
+import { formatCurrencyINR, formatDateTime } from '../utils/formatters';
 
 const LOSS_CATEGORIES = [
   { value: 'product_service', label: 'Product / Service Amount' },
@@ -56,12 +57,108 @@ export function FinancialLossPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
+  const [snapshot, setSnapshot] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [calculatingOfficial, setCalculatingOfficial] = useState(false);
+  const [refundsReceived, setRefundsReceived] = useState('0');
+  const [includeInterest, setIncludeInterest] = useState(false);
+  const [interestForm, setInterestForm] = useState({
+    annual_rate: '9',
+    start_date: '',
+    end_date: new Date().toISOString().slice(0, 10),
+  });
+
+  const loadLossData = useCallback(async () => {
+    if (!caseId) return;
+    try {
+      const [latest, hist] = await Promise.all([
+        intelligenceService.getLatestLoss(caseId),
+        intelligenceService.getLossHistory(caseId).catch(() => []),
+      ]);
+      setSnapshot(latest || null);
+      setHistory(Array.isArray(hist) ? hist : []);
+    } catch {
+      // Non-blocking fallback when no snapshot exists yet
+    }
+  }, [caseId]);
+
+  useEffect(() => {
+    loadLossData();
+  }, [loadLossData]);
+
+  useEffect(() => {
+    if (caseData?.incidentDate && !interestForm.start_date) {
+      setInterestForm((prev) => ({
+        ...prev,
+        start_date: String(caseData.incidentDate).slice(0, 10),
+      }));
+    }
+  }, [caseData, interestForm.start_date]);
+
   const items = caseData?.lossItems || [];
 
   const totalDocumentedLoss = useMemo(
     () => items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
     [items]
   );
+
+  const categorySums = useMemo(() => {
+    const sums = {
+      product_service: 0,
+      delivery: 0,
+      repair: 0,
+      additional: 0,
+      other: 0,
+    };
+    items.forEach((item) => {
+      const amt = Number(item.amount) || 0;
+      if (Object.prototype.hasOwnProperty.call(sums, item.category)) {
+        sums[item.category] += amt;
+      } else {
+        sums.other += amt;
+      }
+    });
+    return sums;
+  }, [items]);
+
+  const handleCalculateOfficialLoss = async (e) => {
+    e.preventDefault();
+    if (includeInterest && (!interestForm.start_date || !interestForm.end_date)) {
+      toast.error('Please enter both start and end dates for simple interest calculation.');
+      return;
+    }
+
+    const payload = {
+      purchase_amount:
+        items.length > 0 ? categorySums.product_service : Number(caseData?.amountInvolved) || 0,
+      delivery_installation_charges: categorySums.delivery,
+      repair_replacement_expenses: categorySums.repair,
+      travel_communication_expenses: categorySums.additional,
+      other_documented_expenses: categorySums.other,
+      refunds_received: Number(refundsReceived) || 0,
+    };
+
+    if (includeInterest) {
+      payload.interest = {
+        annual_rate: Number(interestForm.annual_rate) || 9,
+        start_date: interestForm.start_date,
+        end_date: interestForm.end_date,
+      };
+    }
+
+    setCalculatingOfficial(true);
+    try {
+      const saved = await intelligenceService.calculateLoss(caseId, payload);
+      setSnapshot(saved);
+      const hist = await intelligenceService.getLossHistory(caseId).catch(() => []);
+      setHistory(Array.isArray(hist) ? hist : []);
+      toast.success('Official financial loss snapshot calculated and saved.');
+    } catch (err) {
+      toast.error(err.message || 'Unable to compute loss snapshot.');
+    } finally {
+      setCalculatingOfficial(false);
+    }
+  };
 
   const handleAddItem = async (e) => {
     e.preventDefault();
@@ -81,7 +178,7 @@ export function FinancialLossPage() {
         documentId: form.documentId || '',
         documentName: linkedDoc ? linkedDoc.fileName : '',
       });
-      toast.success('Expense item saved locally.');
+      toast.success('Expense item saved.');
       setForm({ category: 'product_service', label: '', amount: '', documentId: '' });
     } catch (err) {
       toast.error(err.message || 'Could not save expense item.');
@@ -183,6 +280,156 @@ export function FinancialLossPage() {
               </p>
             </Card>
           </div>
+
+          {/* Official Backend Loss & Simple Interest Snapshot */}
+          <Card
+            title="3. Official Deterministic Loss & Interest Snapshot"
+            subtitle="Computes net loss (after partial refunds) and optional simple interest via the backend engine."
+            action={
+              snapshot && (
+                <Badge tone={snapshot.is_baseline ? 'warning' : 'success'}>
+                  {snapshot.is_baseline ? 'Baseline Preview' : 'Saved Snapshot'}
+                </Badge>
+              )
+            }
+          >
+            <div className="gs-stack">
+              <form onSubmit={handleCalculateOfficialLoss} className="gs-stack">
+                <div className="gs-grid-2">
+                  <Input
+                    label="Refunds / Credits Already Received (INR)"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={refundsReceived}
+                    onChange={(e) => setRefundsReceived(e.target.value)}
+                  />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingTop: 22 }}>
+                    <input
+                      id="include-interest-toggle"
+                      type="checkbox"
+                      checked={includeInterest}
+                      onChange={(e) => setIncludeInterest(e.target.checked)}
+                    />
+                    <label htmlFor="include-interest-toggle" className="gs-text-sm" style={{ fontWeight: 600 }}>
+                      Include Simple Interest Estimate
+                    </label>
+                  </div>
+                </div>
+
+                {includeInterest && (
+                  <div className="gs-grid-3">
+                    <Input
+                      label="Annual Simple Interest Rate (%)"
+                      type="number"
+                      min="0"
+                      max="36"
+                      step="0.1"
+                      value={interestForm.annual_rate}
+                      onChange={(e) =>
+                        setInterestForm((p) => ({ ...p, annual_rate: e.target.value }))
+                      }
+                    />
+                    <Input
+                      label="Interest Start Date"
+                      type="date"
+                      value={interestForm.start_date}
+                      onChange={(e) =>
+                        setInterestForm((p) => ({ ...p, start_date: e.target.value }))
+                      }
+                    />
+                    <Input
+                      label="Interest End Date"
+                      type="date"
+                      value={interestForm.end_date}
+                      onChange={(e) =>
+                        setInterestForm((p) => ({ ...p, end_date: e.target.value }))
+                      }
+                    />
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <Button
+                    type="submit"
+                    variant="accent"
+                    icon={RefreshCw}
+                    loading={calculatingOfficial}
+                  >
+                    Calculate &amp; Save Official Snapshot
+                  </Button>
+                </div>
+              </form>
+
+              {snapshot && (
+                <div
+                  style={{
+                    padding: 14,
+                    borderRadius: 'var(--radius-md)',
+                    border: '1px solid var(--color-border)',
+                    backgroundColor: 'var(--color-surface-muted)',
+                  }}
+                >
+                  <div className="gs-grid-3">
+                    <div>
+                      <span className="gs-text-xs gs-muted">Gross Documented Loss</span>
+                      <div style={{ fontWeight: 800, color: 'var(--color-navy)' }}>
+                        {formatCurrencyINR(snapshot.gross_loss)}
+                      </div>
+                    </div>
+                    <div>
+                      <span className="gs-text-xs gs-muted">Net Loss (After Refunds)</span>
+                      <div style={{ fontWeight: 800, color: 'var(--color-navy)' }}>
+                        {formatCurrencyINR(snapshot.net_loss)}
+                      </div>
+                    </div>
+                    <div>
+                      <span className="gs-text-xs gs-muted">Total Estimated Claim</span>
+                      <div style={{ fontWeight: 800, color: 'var(--color-accent-green)' }}>
+                        {formatCurrencyINR(snapshot.total_estimated_claim)}
+                      </div>
+                    </div>
+                  </div>
+                  {Number(snapshot.estimated_interest) > 0 && (
+                    <p className="gs-text-xs" style={{ marginTop: 8 }}>
+                      Estimated Interest: <strong>{formatCurrencyINR(snapshot.estimated_interest)}</strong>{' '}
+                      ({snapshot.annual_interest_rate}% p.a. over {snapshot.interest_days} days)
+                    </p>
+                  )}
+                  {snapshot.calculation_notes && (
+                    <p className="gs-text-xs gs-muted" style={{ marginTop: 6 }}>
+                      {snapshot.calculation_notes}
+                    </p>
+                  )}
+                  {snapshot.disclaimer && (
+                    <p className="gs-text-xs gs-muted" style={{ marginTop: 6 }}>
+                      <Info size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                      {snapshot.disclaimer}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {history.length > 0 && (
+                <div>
+                  <div className="gs-text-xs gs-muted" style={{ fontWeight: 700, marginBottom: 6 }}>
+                    Saved Calculation History ({history.length})
+                  </div>
+                  <div className="gs-stack">
+                    {history.slice(0, 4).map((h) => (
+                      <div key={h.id} className="gs-row-between gs-text-xs" style={{ padding: '6px 0', borderBottom: '1px solid var(--color-border)' }}>
+                        <span>{formatDateTime(h.created_at)}</span>
+                        <span>
+                          Net: {formatCurrencyINR(h.net_loss)} · Claim:{' '}
+                          <strong>{formatCurrencyINR(h.total_estimated_claim)}</strong>
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </Card>
 
           {/* Add Expense Form */}
           <Card

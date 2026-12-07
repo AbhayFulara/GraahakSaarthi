@@ -52,7 +52,7 @@ export function MyCasesPage() {
     const q = searchQuery.trim().toLowerCase();
     return cases.filter((item) => {
       const matchesCat = categoryFilter === 'all' || item.category === categoryFilter;
-      const matchesStatus = statusFilter === 'all' || (item.status || 'Open') === statusFilter;
+      const matchesStatus = statusFilter === 'all' || (item.status || 'PENDING') === statusFilter;
       const matchesQuery =
         !q ||
         (item.title || '').toLowerCase().includes(q) ||
@@ -73,7 +73,7 @@ export function MyCasesPage() {
       sellerName: c.sellerName || '',
       orderNumber: c.orderNumber || '',
       amountInvolved: c.amountInvolved ?? '',
-      status: c.status || 'Open',
+      status: c.status || 'PENDING',
       description: c.description || '',
       requiresAttention: Boolean(c.requiresAttention),
     });
@@ -317,7 +317,7 @@ export function MyCasesPage() {
             <Select
               label="Current Status"
               options={CASE_STATUSES.map((s) => ({ value: s, label: s }))}
-              value={editForm.status || 'Open'}
+              value={editForm.status || 'PENDING'}
               onChange={(e) => setEditForm((p) => ({ ...p, status: e.target.value }))}
             />
             <Input
@@ -377,7 +377,7 @@ export function MyCasesPage() {
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
         title="Delete Case"
-        message={`Delete "${deleteTarget?.title}" (${deleteTarget?.referenceNumber}) along with its locally attached documents and tasks? This cannot be undone.`}
+        message={`Delete "${deleteTarget?.title}" (${deleteTarget?.referenceNumber}) along with its attached documents and tasks? This cannot be undone.`}
         confirmLabel="Delete Case"
         loading={deleting}
       />
